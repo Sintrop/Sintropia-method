@@ -141,7 +141,6 @@ export function useSQLite() {
           data?.inspectorReport
         ],
         (_, result) => {
-          console.log('Área inserida com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao inserir área:', error);
@@ -159,7 +158,6 @@ export function useSQLite() {
         'UPDATE area SET collectionMethod = ? WHERE id = ?;',
         [collectionMethod, areaId],
         (_, result) => {
-          console.log('Área atualizada com sucesso:', result);
           fetchOpenedAreas();
         },
         (_, error) => {
@@ -178,7 +176,6 @@ export function useSQLite() {
         'UPDATE area SET proofPhoto = ? WHERE id = ?;',
         [proofPhoto, areaId],
         (_, result) => {
-          console.log('Área atualizada com sucesso:', result);
           fetchOpenedAreas();
         },
         (_, error) => {
@@ -197,7 +194,6 @@ export function useSQLite() {
         'UPDATE area SET inspectorReport = ? WHERE id = ?;',
         [inspectorReport, areaId],
         (_, result) => {
-          console.log('Área atualizada com sucesso:', result);
           fetchOpenedAreas();
         },
         (_, error) => {
@@ -216,7 +212,6 @@ export function useSQLite() {
         'UPDATE area SET status = ? WHERE id = ?;',
         [status, areaId],
         (_, result) => {
-          console.log('Área atualizada com sucesso:', result);
           fetchOpenedAreas();
         },
         (_, error) => {
@@ -235,7 +230,6 @@ export function useSQLite() {
         'DELETE FROM biodiversity WHERE areaId = ?;',
         [id],
         (_, result) => {
-          console.log('Biodiversidades excluidas com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao excluir Biodiversidades:', error);
@@ -249,7 +243,6 @@ export function useSQLite() {
         'DELETE FROM tree WHERE areaId = ?;',
         [id],
         (_, result) => {
-          console.log('Arvores excluidas com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao excluir as Arvores:', error);
@@ -263,7 +256,6 @@ export function useSQLite() {
         'DELETE FROM sampling WHERE areaId = ?;',
         [id],
         (_, result) => {
-          console.log('Amostragems excluida com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao excluir as amostragems:', error);
@@ -277,7 +269,6 @@ export function useSQLite() {
         'DELETE FROM proofPhotos WHERE areaId = ?;',
         [id],
         (_, result) => {
-          console.log('Fotos excluidas com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao excluir as fotos de prova:', error);
@@ -291,7 +282,6 @@ export function useSQLite() {
         'DELETE FROM area WHERE id = ?;',
         [id],
         (_, result) => {
-          console.log('Área excluida com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao excluir a area:', error);
@@ -347,7 +337,6 @@ export function useSQLite() {
         'DELETE FROM biodiversity WHERE id = ?;',
         [id],
         (_, result) => {
-          console.log('Biodiversidade excluida com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao excluir a biodiversidade:', error);
@@ -391,7 +380,6 @@ export function useSQLite() {
         'INSERT INTO sampling (areaId, number, size, coordinate) VALUES (?, ?, ?, ?);',
         [data?.areaId, data.number, data.size, data?.coordinate],
         (_, result) => {
-          console.log('Amostra inserida com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao inserir a amostra:', error);
@@ -409,7 +397,6 @@ export function useSQLite() {
         'DELETE FROM tree WHERE samplingId = ?;',
         [id],
         (_, result) => {
-          console.log('Arvores da amostragem excluidas com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao excluir arvores da amostragem:', error);
@@ -423,7 +410,6 @@ export function useSQLite() {
         'DELETE FROM sampling WHERE id = ?;',
         [id],
         (_, result) => {
-          console.log('Amostragem excluida com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao excluir a amostragem:', error);
@@ -493,7 +479,6 @@ export function useSQLite() {
         'INSERT INTO tree (photo, areaId, specieData, coordinate, samplingNumber, samplingId) VALUES (?, ?, ?, ?, ?, ?);',
         [data?.photo, data.areaId, data.specieData, data?.coordinate, data?.samplingNumber, data?.samplingId],
         (_, result) => {
-          console.log('Árvore inserida com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao inserir a arvore:', error);
@@ -511,7 +496,6 @@ export function useSQLite() {
         'DELETE FROM tree WHERE id = ?;',
         [id],
         (_, result) => {
-          console.log('Árvore excluida com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao excluir a arvore:', error);
@@ -529,7 +513,6 @@ export function useSQLite() {
         'INSERT INTO proofPhotos (photo, areaId) VALUES (?, ?);',
         [data?.photo, data.areaId],
         (_, result) => {
-          console.log('Foto inserida com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao inserir a foto:', error);
@@ -547,7 +530,6 @@ export function useSQLite() {
         'DELETE FROM proofPhotos WHERE id = ?;',
         [id],
         (_, result) => {
-          console.log('Foto excluida com sucesso:', result);
         },
         (_, error) => {
           console.error('Erro ao excluir a foto:', error);

@@ -6,7 +6,7 @@ import { LogoBase64 } from '../../data/base64/images';
 import { RCLogoBase64 } from '../../data/base64/images';
 import { reportMapSection } from './reportMapSection';
 import { INSPECTION_REPORT_TEXT, InspectionReportText, regenerationIndexSection } from './reportText';
-import { Lang } from '../report/format';
+import { Lang, num } from '../report/format';
 
 export interface SamplingPDFProps {
   samplingNumber: number;
@@ -263,8 +263,8 @@ export async function generateReportPDFSamplingMode(
 
         <div class="header-file">
           <div class="div-col">
-            <p>${T.samplingRadius(samplings[0].size)}</p>
-            <p>${T.samplingArea(String(calculateAreaCircle(samplings[0].size)))}</p>
+            <p>${samplings.length ? T.samplingRadius(samplings[0].size) : ''}</p>
+            <p>${samplings.length ? T.samplingArea(num(calculateAreaCircle(samplings[0].size), 2, lang)) : ''}</p>
           </div>
 
           <div class="box-trees-result">

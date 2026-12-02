@@ -1,0 +1,5 @@
+"NSLocationWhenInUseUsageDescription" = "Su ubicación se usa para registrar las coordenadas de los árboles y especies y para mostrar dónde está en el mapa.";
+"NSLocationAlwaysUsageDescription" = "Su ubicación se usa para registrar las coordenadas de los árboles y especies y para mostrar dónde está en el mapa.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Su ubicación se usa para registrar las coordenadas de los árboles y especies y para mostrar dónde está en el mapa.";
+"NSCameraUsageDescription" = "La cámara se usa para fotografiar los árboles y el área durante la inspección.";
+"NSPhotoLibraryUsageDescription" = "La galería se usa cuando elige una foto de ella para el informe.";

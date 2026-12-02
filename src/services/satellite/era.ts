@@ -33,11 +33,11 @@ export const FISHER_ALPHAS: Record<BiodiversityLevel, number> = {
 export const CARBON_KG_PER_TREE = 100;
 
 /**
- * RegenerationIndexRules thresholds on mainnet: the first range whose
+ * RegenerationIndexRules thresholds of the v2 contracts: the first range whose
  * minimum is reached gives the points.
  */
-export const TREES_THRESHOLDS = [50000, 25000, 12500, 6250, 3125, 20];
-export const SPECIES_THRESHOLDS = [160, 80, 40, 20, 10, 5];
+export const TREES_THRESHOLDS = [50000, 25000, 12500, 6250, 3125, 30];
+export const SPECIES_THRESHOLDS = [160, 120, 80, 40, 20, 10];
 export const INDEX_POINTS = [32, 16, 8, 4, 2, 1, 0];
 
 /** Crown detection on the high resolution image. */

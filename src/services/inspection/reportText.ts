@@ -1,4 +1,5 @@
 import { Lang, num } from '../report/format';
+import { INDEX_POINTS, SPECIES_THRESHOLDS, TREES_THRESHOLDS } from '../satellite/era';
 
 /** Text of the in-person inspection reports in each app language. */
 
@@ -159,17 +160,16 @@ const es: InspectionReportText = {
 
 export const INSPECTION_REPORT_TEXT: Record<Lang, InspectionReportText> = { pt, en, es };
 
-const POINTS = [32, 16, 8, 4, 2, 1];
-
 /**
- * Score table of one indicator: the thresholds from the highest level down,
- * and the count below which the area is neutral.
+ * Score table of one indicator, from the highest level down; below the last
+ * threshold the area is neutral. Thresholds and points mirror RegenerationIndexRules.
  */
-function indexTable(T: InspectionReportText, lang: Lang, word: string, thresholds: number[], neutralBelow: number) {
+function indexTable(T: InspectionReportText, lang: Lang, word: string, thresholds: number[]) {
+  const neutralBelow = thresholds[thresholds.length - 1];
   const n = (v: number) => num(v, 0, lang);
   const rows = thresholds.map((min, i) => {
     const range = i === 0 ? `${word} ≥ ${n(min)}` : `${n(min)} ≤ ${word} &lt; ${n(thresholds[i - 1])}`;
-    return `<tr><th>${i + 1}</th><th>${range}</th><th>${T.regenerative} ${6 - i} = +${POINTS[i]} pts</th></tr>`;
+    return `<tr><th>${i + 1}</th><th>${range}</th><th>${T.regenerative} ${6 - i} = +${INDEX_POINTS[i]} pts</th></tr>`;
   });
   rows.push(`<tr><th>${thresholds.length + 1}</th><th>${word} &lt; ${n(neutralBelow)}</th><th>${T.neutral} = 0 pts</th></tr>`);
   return `<table><thead><tr><th>${T.index}</th><th>${T.description}</th><th>${T.result}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
@@ -182,10 +182,10 @@ export function regenerationIndexSection(lang: Lang): string {
     <h3>${T.regenerationIndex}</h3>
     <h4>${T.trees}</h4>
     <p>${T.treesIndicator}</p>
-    ${indexTable(T, lang, T.trees, [50000, 25000, 12500, 6250, 3125, 20], 20)}
+    ${indexTable(T, lang, T.trees, TREES_THRESHOLDS)}
     <div class="margin-vertical-50"></div>
     <h4>${T.biodiversity}</h4>
     <p>${T.biodiversityIndicator}</p>
-    ${indexTable(T, lang, T.biodiversity, [160, 80, 40, 20, 10, 5], 5)}
+    ${indexTable(T, lang, T.biodiversity, SPECIES_THRESHOLDS)}
   `;
 }

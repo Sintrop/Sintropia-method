@@ -32,9 +32,10 @@ function fakeData(crowns: [number, number][]): SatelliteData {
 
 describe('satellite method', () => {
   it('applies the RegenerationIndexRules ranges', () => {
-    expect(indexPoints(19, 4)).toEqual({ trees: 0, species: 0, total: 0 });
-    expect(indexPoints(20, 5)).toEqual({ trees: 1, species: 1, total: 2 });
-    expect(indexPoints(2640, 98)).toEqual({ trees: 1, species: 16, total: 17 });
+    expect(indexPoints(29, 9)).toEqual({ trees: 0, species: 0, total: 0 });
+    expect(indexPoints(30, 10)).toEqual({ trees: 1, species: 1, total: 2 });
+    expect(indexPoints(2640, 98)).toEqual({ trees: 1, species: 8, total: 9 });
+    expect(indexPoints(3125, 120)).toEqual({ trees: 2, species: 16, total: 18 });
     expect(indexPoints(50000, 160)).toEqual({ trees: 32, species: 32, total: 64 });
   });
 

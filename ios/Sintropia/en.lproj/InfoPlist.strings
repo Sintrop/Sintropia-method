@@ -1,0 +1,5 @@
+"NSLocationWhenInUseUsageDescription" = "Your location is used to record the coordinates of trees and species and to show where you are on the map.";
+"NSLocationAlwaysUsageDescription" = "Your location is used to record the coordinates of trees and species and to show where you are on the map.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Your location is used to record the coordinates of trees and species and to show where you are on the map.";
+"NSCameraUsageDescription" = "The camera is used to take photos of the trees and the area during the inspection.";
+"NSPhotoLibraryUsageDescription" = "The photo library is used when you pick a photo from it for the report.";

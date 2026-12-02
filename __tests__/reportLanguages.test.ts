@@ -79,6 +79,6 @@ describe('report languages', () => {
   it('writes the in-person score tables in the chosen language', () => {
     expect(regenerationIndexSection('pt')).toContain('Árvores ≥ 50.000');
     expect(regenerationIndexSection('en')).toContain('25,000 ≤ Trees &lt; 50,000');
-    expect(regenerationIndexSection('es')).toContain('Biodiversidad &lt; 5');
+    expect(regenerationIndexSection('es')).toContain('Biodiversidad &lt; 10');
   });
 });
