@@ -39,7 +39,7 @@ import {
   relief,
   surfaceTemperature,
 } from './indicators';
-import { S2History, S2Window, history, loadScenes, sceneImages, windowStats } from './sentinel2';
+import { S2History, S2Window, history, loadScenes, sceneImages, windowStats, yearlyScenes } from './sentinel2';
 
 export type StepKey =
   | 'highResolution'
@@ -101,6 +101,8 @@ export interface SatelliteData {
     history: S2History | null;
     series: [string, number][];
     lastScene: { date: string; bounds: Bounds; trueColor: string; ndvi: string } | null;
+    /** One clear pass per year, the closest to 1 August (dry season), to show how the area changed. */
+    yearly?: { year: number; date: string; bounds: Bounds; trueColor: string; ndvi: string }[];
   };
   fire?: FireResult;
   temperature?: TemperatureResult;
@@ -247,6 +249,12 @@ export async function collectSatelliteData(
       history: history(scenes, today),
       series: scenes.map(s => [s.date, s.ndviMedian]),
       lastScene: lastItem ? { date: last.date, ...sceneImages(lastItem, expandBounds(ringBounds(ring), 60)) } : null,
+      yearly: yearlyScenes(scenes).flatMap(scene => {
+        const item = items.find(i => i.id === scene.itemId);
+        return item
+          ? [{ year: Number(scene.date.slice(0, 4)), date: scene.date, ...sceneImages(item, expandBounds(ringBounds(ring), 60)) }]
+          : [];
+      }),
     };
   });
   await optional('fire', async () => {

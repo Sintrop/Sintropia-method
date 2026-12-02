@@ -57,6 +57,18 @@ export async function buildDataImages(data: SatelliteData): Promise<Omit<ReportI
     images.s2TrueColor = await pngDataUri(scene.trueColor);
     images.s2Ndvi = await pngDataUri(scene.ndvi);
   }
+  const yearly = data.sentinel2?.yearly ?? [];
+  if (yearly.length) {
+    images.s2Yearly = await Promise.all(
+      yearly.map(async y => ({
+        year: y.year,
+        date: y.date,
+        bounds: y.bounds,
+        trueColor: await pngDataUri(y.trueColor),
+        ndvi: await pngDataUri(y.ndvi),
+      })),
+    );
+  }
   const canopy = data.canopy?.grid;
   if (canopy) {
     const max = Math.max(10, percentile(Array.from(canopy.values), 99));

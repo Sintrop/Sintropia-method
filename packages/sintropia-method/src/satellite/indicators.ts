@@ -5,7 +5,6 @@ import {
   Bounds,
   LonLat,
   Ring,
-  areaM2,
   centroid,
   expandBounds,
   polygonFeature,

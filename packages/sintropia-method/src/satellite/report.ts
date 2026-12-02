@@ -20,6 +20,8 @@ export interface ReportImages {
   location?: ImageCrop & { mosaic: Pick<Mosaic, 'left' | 'top' | 'resolution'> };
   s2TrueColor?: string;
   s2Ndvi?: string;
+  /** One dry-season Sentinel-2 pass per year, as data URIs. */
+  s2Yearly?: { year: number; date: string; bounds: Bounds; trueColor?: string; ndvi?: string }[];
   canopy?: { jpeg: string; width: number; height: number; bounds: Bounds };
   temperature?: { jpeg: string; width: number; height: number; bounds: Bounds; min: number; max: number };
   canopyMax?: number;
@@ -194,6 +196,7 @@ th{font-weight:600;color:#4a6154;font-size:7.5pt;text-transform:uppercase;letter
 .alerta{border-left:4px solid #e09f2e;background:#fdf6e8;padding:8px 12px;border-radius:6px;margin:8px 0}
 .fig{position:relative;margin:8px 0;page-break-inside:avoid} .fig img{width:100%;display:block;border-radius:6px} .fig svg{position:absolute;left:0;top:0;width:100%;height:100%}
 .pair{display:flex;gap:10px} .pair>div{flex:1}
+.years{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 8px;page-break-inside:avoid} .years .fig{margin:0} .years .cap{margin:2px 0 4px;text-align:center}
 .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:baseline;border:1px solid rgba(0,0,0,.25)}
 .cap{font-size:8pt;color:#4a6154;margin:2px 0 10px} .eq{font-family:Fraunces,Georgia,serif;font-size:10.5pt;background:#faf8f3;border-radius:8px;padding:8px 12px;margin:6px 0}
 .chart{width:100%} .pb{page-break-before:always} .mono{font-family:Menlo,monospace;font-size:8pt;word-break:break-all}
@@ -431,6 +434,26 @@ export function photoReportHtml(input: ReportInput): string {
     add(T.s2PhotoTitle(dateBr(data.sentinel2?.lastScene?.date)),
       `<div class="pair"><div>${gridFigure(images.s2TrueColor, 600, 600, data.ring, data.sentinel2!.lastScene!.bounds, '')}</div><div>${images.s2Ndvi ? gridFigure(images.s2Ndvi, 600, 600, data.ring, data.sentinel2!.lastScene!.bounds, '') : ''}</div></div>`,
       T.s2PhotoCaption);
+  }
+  const yearly = (images.s2Yearly ?? []).filter(y => y.trueColor || y.ndvi);
+  if (yearly.length > 1) {
+    const grid = (pick: 'trueColor' | 'ndvi') =>
+      `<div class="years">${yearly
+        .map(
+          y =>
+            `<div>${y[pick] ? gridFigure(y[pick]!, 600, 600, data.ring, y.bounds, '') : ''}<div class="cap">${y.year} · ${dateBr(y.date)}</div></div>`,
+        )
+        .join('')}</div>`;
+    const span = [yearly[0].year, yearly[yearly.length - 1].year] as const;
+    add(T.yearlyTrueTitle(span[0], span[1]), grid('trueColor'), T.yearlyTrueCaption);
+    add(T.yearlyNdviTitle(span[0], span[1]), grid('ndvi'), T.yearlyNdviCaption);
+  }
+  const series = data.sentinel2?.series;
+  if (series?.length) {
+    const marks: [string, string, string][] = [];
+    if (hr.date) marks.push([T.markHighRes, hr.date, '#e09f2e']);
+    marks.push([T.markInspection, data.today, '#b8452f']);
+    add(T.history, ndviChart(series, marks), T.historyCaption);
   }
   if (images.canopy && data.canopy) {
     const c = images.canopy;

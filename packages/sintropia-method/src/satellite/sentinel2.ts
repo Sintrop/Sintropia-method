@@ -189,6 +189,18 @@ export function history(scenes: S2Scene[], today: string): S2History | null {
   };
 }
 
+/** For each year, the clear scene closest to 1 August (dry season), oldest year first. */
+export function yearlyScenes(scenes: S2Scene[]): S2Scene[] {
+  const byYear = new Map<number, { scene: S2Scene; distance: number }>();
+  for (const scene of scenes) {
+    const year = Number(scene.date.slice(0, 4));
+    const distance = Math.abs(Date.parse(scene.date) - Date.parse(`${year}-08-01`));
+    const best = byYear.get(year);
+    if (!best || distance < best.distance) byYear.set(year, { scene, distance });
+  }
+  return [...byYear.keys()].sort((a, b) => a - b).map(year => byYear.get(year)!.scene);
+}
+
 /** True color and NDVI renders of a scene, for the reports. */
 export function sceneImages(item: StacItem, bounds: Bounds) {
   const size = gridSize(bounds, 10);

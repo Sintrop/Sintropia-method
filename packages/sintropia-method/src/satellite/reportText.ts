@@ -24,7 +24,7 @@ const pt = {
   levelNames: {
     1: 'Sem aceleração da biodiversidade (pousio, pasto, regeneração natural)',
     2: 'Aceleração moderada da biodiversidade',
-    3: 'Aceleração alta da biodiversidade (sistemas muito biodiversos e florestas nativas)',
+    3: 'Aceleração alta da biodiversidade (sistemas muito biodiversos e florestas maduras)',
   } as Record<number, string>,
   landCover: {
     10: 'Árvores',
@@ -210,6 +210,10 @@ const pt = {
   zonesTitle: 'Zonas definidas pelo inspetor',
   zoneItem: (label: string, areaClass: number, crowns: string) => `${label} (classe ${areaClass}, ${crowns} copas)`,
   zonesCaption: (list: string) => `${list}. Cada copa aparece na cor da zona em que foi contada.`,
+   yearlyTrueTitle: (from: number, to: number) => `Evolução de ${from} a ${to}, cor natural`,
+  yearlyTrueCaption: 'Uma passagem do Sentinel-2 sem nuvem por ano, a mais próxima de 1º de agosto (período seco), para comparar a mesma época em todos os anos. Pixel de 10 m.',
+  yearlyNdviTitle: (from: number, to: number) => `Evolução de ${from} a ${to}, NDVI`,
+  yearlyNdviCaption: 'As mesmas passagens em NDVI: quanto mais verde-escuro, mais vigorosa a vegetação. Uma área que regenera fica mais verde ano a ano.',
   s2PhotoTitle: (date: string) => `Sentinel-2, ${date}`,
   s2PhotoCaption: 'Passagem mais recente sem nuvem sobre a área, em cor natural e NDVI. Pixel de 10 m.',
   canopyTitle: (date: string) => `Altura do dossel, imagem de ${date}`,
@@ -239,7 +243,7 @@ const en: ReportText = {
   levelNames: {
     1: 'No acceleration of biodiversity (fallow, pasture, natural regeneration)',
     2: 'Moderate acceleration of biodiversity',
-    3: 'High acceleration of biodiversity (highly biodiverse systems and native forests)',
+    3: 'High acceleration of biodiversity (highly biodiverse systems and mature forests)',
   },
   landCover: {
     10: 'Trees',
@@ -425,6 +429,10 @@ const en: ReportText = {
   zonesTitle: 'Zones set by the inspector',
   zoneItem: (label, areaClass, crowns) => `${label} (class ${areaClass}, ${crowns} crowns)`,
   zonesCaption: list => `${list}. Each crown shows in the color of the zone where it was counted.`,
+   yearlyTrueTitle: (from, to) => `Change from ${from} to ${to}, natural color`,
+  yearlyTrueCaption: 'One cloud-free Sentinel-2 pass per year, the closest to 1 August (dry season), to compare the same time of year every year. 10 m pixel.',
+  yearlyNdviTitle: (from, to) => `Change from ${from} to ${to}, NDVI`,
+  yearlyNdviCaption: 'The same passes in NDVI: the darker the green, the more vigorous the vegetation. An area that is regenerating gets greener year after year.',
   s2PhotoTitle: date => `Sentinel-2, ${date}`,
   s2PhotoCaption: 'Latest cloud-free pass over the area, in natural color and NDVI. 10 m pixel.',
   canopyTitle: date => `Canopy height, image from ${date}`,
@@ -452,7 +460,7 @@ const es: ReportText = {
   levelNames: {
     1: 'Sin aceleración de la biodiversidad (barbecho, pastizal, regeneración natural)',
     2: 'Aceleración moderada de la biodiversidad',
-    3: 'Aceleración alta de la biodiversidad (sistemas muy biodiversos y bosques nativos)',
+    3: 'Aceleración alta de la biodiversidad (sistemas muy biodiversos y bosques maduros)',
   },
   landCover: {
     10: 'Árboles',
@@ -638,6 +646,10 @@ const es: ReportText = {
   zonesTitle: 'Zonas definidas por el inspector',
   zoneItem: (label, areaClass, crowns) => `${label} (clase ${areaClass}, ${crowns} copas)`,
   zonesCaption: list => `${list}. Cada copa aparece en el color de la zona donde fue contada.`,
+   yearlyTrueTitle: (from, to) => `Evolución de ${from} a ${to}, color natural`,
+  yearlyTrueCaption: 'Una pasada de Sentinel-2 sin nubes por año, la más cercana al 1 de agosto (época seca), para comparar la misma época todos los años. Píxel de 10 m.',
+  yearlyNdviTitle: (from, to) => `Evolución de ${from} a ${to}, NDVI`,
+  yearlyNdviCaption: 'Las mismas pasadas en NDVI: cuanto más verde oscuro, más vigorosa la vegetación. Un área que se regenera se vuelve más verde año tras año.',
   s2PhotoTitle: date => `Sentinel-2, ${date}`,
   s2PhotoCaption: 'Pasada sin nubes más reciente sobre el área, en color natural y NDVI. Píxel de 10 m.',
   canopyTitle: date => `Altura del dosel, imagen del ${date}`,

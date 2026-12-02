@@ -3,6 +3,11 @@ import { Buffer } from 'buffer';
 import { Bounds, LonLat, Ring } from './geometry';
 import { Mosaic, toPixel } from './highResolution';
 
+// jpeg-js writes its output with the global Buffer, which browsers and Electron
+// renderers do not define; React Native gets it from the app's polyfills.
+const scope = globalThis as unknown as { Buffer?: typeof Buffer };
+scope.Buffer ??= Buffer;
+
 /** Web Mercator placement of a mosaic. */
 export type Georef = Pick<Mosaic, 'left' | 'top' | 'resolution'>;
 
