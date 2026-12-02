@@ -37,7 +37,7 @@ import {
   pointInRing,
   zoneInsideArea,
 } from '../../../../services/satellite/geometry';
-import { num } from '../../../../services/satellite/report';
+import { num } from '../../../../services/report/format';
 import { useFitBounds } from '../../../../hooks/useFitBounds';
 import { boundsOf } from '../../../../utils/geo';
 import { AppButton } from '../../../../components/ui/AppButton';

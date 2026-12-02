@@ -32,7 +32,7 @@ export function Header({
     return (
       <View className="flex-row items-center justify-between h-16 px-5">
         <Image
-          source={language === 'pt' ? LogoPt : LogoEn}
+          source={language === 'en' ? LogoEn : LogoPt}
           style={{ width: 120, height: 44 }}
           resizeMode="contain"
         />

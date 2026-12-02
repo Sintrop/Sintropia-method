@@ -6,10 +6,11 @@ import { SatelliteMeta } from './storage';
 import { RCLogoBase64 } from '../../data/base64/images';
 import { reportFileName } from '../report/reportFileName';
 import { APP_VERSION } from '../../constants/app';
+import { Lang, appLang } from '../report/format';
 
 export type SatelliteReportKind = 'calculation' | 'photos';
 
-/** HTML of one of the two reports of a satellite inspection. */
+/** HTML of one of the two reports of a satellite inspection, in the app language. */
 export function satelliteReportHtml(
   kind: SatelliteReportKind,
   meta: SatelliteMeta,
@@ -17,6 +18,7 @@ export function satelliteReportHtml(
   inputs: InspectorInputs,
   images: ReportImages,
   now = new Date(),
+  lang: Lang = appLang(),
 ): string {
   const input = {
     regenerator: { id: meta.regeneratorId, name: meta.regeneratorName, address: meta.regeneratorAddress },
@@ -27,6 +29,7 @@ export function satelliteReportHtml(
     logo: RCLogoBase64,
     appVersion: APP_VERSION,
     generatedAt: format(now, 'yyyy-MM-dd'),
+    lang,
   };
   return kind === 'calculation' ? calculationReportHtml(input) : photoReportHtml(input);
 }

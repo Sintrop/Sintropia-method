@@ -12,21 +12,8 @@ import {
 import { Bounds, Ring, allRings, centroid, closeRing, outerRings } from './geometry';
 import { Mosaic, toPixel } from './highResolution';
 import { ImageCrop, cropProjector } from './images';
-
-export const CLASS_NAMES: Record<number, string> = {
-  1: 'Deserto, semiárido ou área totalmente degradada',
-  2: 'Pastagem ou monocultura com poucas árvores',
-  3: 'Pousio',
-  4: 'Regeneração em fase inicial',
-  5: 'Regeneração em fase avançada',
-  6: 'Floresta madura',
-};
-
-export const LEVEL_NAMES: Record<number, string> = {
-  1: 'Sem aceleração da biodiversidade (pousio, pasto, regeneração natural)',
-  2: 'Aceleração moderada da biodiversidade',
-  3: 'Aceleração alta da biodiversidade (sistemas muito biodiversos e florestas nativas)',
-};
+import { REPORT_TEXT, ReportText } from './reportText';
+import { Lang, dateText, num as formatNum } from '../report/format';
 
 export interface ReportImages {
   vhr: ImageCrop;
@@ -47,22 +34,22 @@ export interface ReportInput {
   logo: string;
   appVersion: string;
   generatedAt: string;
+  lang?: Lang;
 }
 
 /* ------------------------------------------------------------- formatting */
 
-export function num(n: number, digits = 0): string {
-  const fixed = Math.abs(n).toFixed(digits);
-  const [int, dec] = fixed.split('.');
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return `${n < 0 ? '-' : ''}${grouped}${dec ? `,${dec}` : ''}`;
+// Language of the report being built; set at the start of each report.
+let L: Lang = 'pt';
+let T: ReportText = REPORT_TEXT.pt;
+
+function setLang(lang: Lang = 'pt') {
+  L = lang;
+  T = REPORT_TEXT[lang];
 }
 
-export function dateBr(iso?: string | null): string {
-  if (!iso) return '—';
-  const [y, m, d] = iso.slice(0, 10).split('-');
-  return d ? `${d}/${m}/${y}` : `${m}/${y}`;
-}
+const num = (n: number, digits = 0) => formatNum(n, digits, L);
+const dateBr = (iso?: string | null) => dateText(iso, L);
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const tons = (x: number) => num(x, x < 100 ? 1 : 0);
@@ -217,9 +204,15 @@ dl.gl{margin:6px 0} dl.gl dt{font-weight:600;color:#13342a;margin-top:7px;page-b
 </style>`;
 
 function header(input: ReportInput, kind: string) {
-  return `<div class="top"><img src="${input.logo}"/><div class="marca">CRÉDITO DE REGENERAÇÃO</div>
-<div class="dir">${kind} · ${input.data.version}<br/>Gerado em ${dateBr(input.generatedAt)} · app ${input.appVersion}</div></div>`;
+  return `<div class="top"><img src="${input.logo}"/><div class="marca">${T.brand}</div>
+<div class="dir">${kind} · ${T.methodName(input.data.version)}<br/>${T.generated(dateBr(input.generatedAt), input.appVersion)}</div></div>`;
 }
+
+/** Land cover classes are stored with their Portuguese names. */
+const LAND_COVER_CODES = Object.fromEntries(
+  Object.entries(REPORT_TEXT.pt.landCover).map(([code, name]) => [name, Number(code)]),
+);
+const landCoverName = (name: string) => T.landCover[LAND_COVER_CODES[name]] ?? name;
 
 /* ------------------------------------------------------- calculation report */
 
@@ -227,43 +220,21 @@ function header(input: ReportInput, kind: string) {
 function regeneratorTable({ data, regenerator }: ReportInput): string {
   const coords = data.ring.map(([lon, lat]) => `${lat.toFixed(5)}, ${lon.toFixed(5)}`).join(' · ');
   return `<table class="kv">
-${regenerator.id !== undefined ? `<tr><td>Regenerador</td><td>#${regenerator.id} · ${esc(regenerator.name)}</td></tr>` : ''}
-${regenerator.address ? `<tr><td>Carteira</td><td class="mono">${regenerator.address}</td></tr>` : ''}
-<tr><td>Área declarada (on-chain)</td><td>${num(data.declaredAreaM2)} m²</td></tr>
-<tr><td>Área geodésica do polígono</td><td>${num(data.geodesicAreaM2)} m²</td></tr>
-<tr><td>Coordenadas do polígono</td><td class="mono">${coords}</td></tr>
+${regenerator.id !== undefined ? `<tr><td>${T.regenerator}</td><td>#${regenerator.id} · ${esc(regenerator.name)}</td></tr>` : ''}
+${regenerator.address ? `<tr><td>${T.wallet}</td><td class="mono">${regenerator.address}</td></tr>` : ''}
+<tr><td>${T.declaredArea}</td><td>${num(data.declaredAreaM2)} m²</td></tr>
+<tr><td>${T.geodesicArea}</td><td>${num(data.geodesicAreaM2)} m²</td></tr>
+<tr><td>${T.polygonCoords}</td><td class="mono">${coords}</td></tr>
 </table>`;
 }
 
-type Term = [string, string];
-
-const TERMS: Record<string, Term> = {
-  polygon: ['Polígono on-chain', 'Contorno da área registrado pelo regenerador na blockchain. Tudo o que o relatório mede fica dentro dele, e as zonas não podem passar dos seus limites.'],
-  declared: ['Área declarada e área geodésica', 'A área declarada é a que está registrada on-chain. A geodésica é a área do mesmo polígono medida sobre a curvatura da Terra; a diferença entre as duas vem do modo de cálculo usado no registro.'],
-  vhr: ['Imagem de alta resolução', 'Foto de satélite em que cada pixel cobre menos de 1,5 m do chão, nítida o bastante para distinguir copas de árvore. Vem da Esri World Imagery e tem uma data fixa de captura, que pode ter meses ou anos.'],
-  pixel: ['Pixel e resolução', 'O menor quadrado de uma imagem de satélite. Uma resolução de 10 m quer dizer que cada pixel resume tudo o que existe num quadrado de 10 × 10 m do chão.'],
-  crown: ['Copa e ápice de copa', 'A copa é a parte de cima da árvore vista do alto. O ápice é o ponto central de cada copa identificada na imagem, e cada ápice conta como uma copa visível.'],
-  classe: ['Classe da área e fator', 'O estágio da vegetação, de 1 (área degradada) a 6 (floresta madura), escolhido pelo inspetor. Cada classe tem um fator: quantas árvores existem, em média, para cada copa visível, contando mudas, sub-bosque e árvores encobertas.'],
-  zone: ['Zona e restante da área', 'Parte da área desenhada pelo inspetor por estar num estágio diferente do resto. O que não está em nenhuma zona é o restante da área, que tem a sua própria classe.'],
-  biodiversity: ['Nível de biodiversidade e α', 'O inspetor indica se a área tem diversidade baixa, média ou alta. Cada nível corresponde a um α (alfa), número que mede a diversidade na série logarítmica de Fisher, o modelo usado para estimar quantas espécies existem a partir do número de árvores.'],
-  ndvi: ['NDVI', 'Índice de vegetação calculado pela diferença entre a luz vermelha e o infravermelho que a planta reflete. Vai de −1 a 1: perto de 0 é solo exposto ou capim seco, e acima de 0,6 costuma ser vegetação densa e vigorosa.'],
-  sentinel2: ['Sentinel-2', 'Par de satélites europeus (programa Copernicus) que fotografa toda a Terra a cada 5 dias com pixels de 10 m. É menos nítido que a alta resolução, mas é recente e mostra como a área mudou ao longo dos anos.'],
-  woody: ['Fração lenhosa', 'Parte da área que continua verde mesmo no período seco, sinal de árvores e arbustos em vez de capim. É medida pelo NDVI do Sentinel-2.'],
-  canopy: ['Altura do dossel', 'Altura do topo da vegetação, estimada pela Meta e pelo World Resources Institute a partir de imagens de satélite, com pixel de 1 m. Vale para a data da imagem usada por eles.'],
-  temperature: ['Temperatura da superfície', 'Temperatura do chão e da vegetação medida pelo sensor térmico dos satélites Landsat. Áreas com mais árvores costumam ficar mais frescas que o entorno.'],
-  fire: ['Queimada (MODIS)', 'Área queimada detectada pelos satélites MODIS da NASA desde 2000, em pixels de 500 m.'],
-  landcover: ['Uso do solo (WorldCover)', 'Mapa da Agência Espacial Europeia que classifica cada pixel de 10 m como árvores, pasto, lavoura, área construída e outros, com dados de 2021.'],
-  biome: ['Bioma', 'Grande região natural, como Mata Atlântica ou Cerrado, segundo o mapa oficial do IBGE.'],
-  score: ['Regeneration Score', 'Pontuação de 0 a 64 do Crédito de Regeneração, somando uma escala para o número de árvores e outra para o número de espécies, conforme o contrato RegenerationIndexRules.'],
-  carbon: ['Carbono', 'Estimativa do contrato RegenerationCreditImpact: 100 kg de carbono por árvore, o equivalente a 10 kg por ano ao longo de 10 anos.'],
-};
-
 function glossary(keys: string[]): string {
-  const items = keys.map(k => `<dt>${TERMS[k][0]}</dt><dd>${TERMS[k][1]}</dd>`).join('');
-  return `<h2>Glossário</h2><dl class="gl">${items}</dl>`;
+  const items = keys.map(k => `<dt>${T.terms[k][0]}</dt><dd>${T.terms[k][1]}</dd>`).join('');
+  return `<h2>${T.glossary}</h2><dl class="gl">${items}</dl>`;
 }
 
 export function calculationReportHtml(input: ReportInput): string {
+  setLang(input.lang);
   const { data, result: r, inputs, regenerator } = input;
   const hr = data.highResolution;
   const s2 = data.sentinel2;
@@ -271,147 +242,139 @@ export function calculationReportHtml(input: ReportInput): string {
   const level = inputs.biodiversityLevel;
 
   const plotRows = r.plots
-    .map((p, i) => `<tr><td>${swatch(i, p.remainder)}</td><td>${esc(p.remainder ? 'Restante da área' : p.name)}</td><td>${p.areaClass} · ${CLASS_NAMES[p.areaClass]}</td><td>${num(p.areaM2 / 1e4, 2)} ha</td><td>${num(p.crowns)}</td><td>${num(p.factor, 2)}</td><td>${num(p.trees)}</td></tr>`)
+    .map((p, i) => `<tr><td>${swatch(i, p.remainder)}</td><td>${esc(p.remainder ? T.remainder : p.name)}</td><td>${p.areaClass} · ${T.classNames[p.areaClass]}</td><td>${num(p.areaM2 / 1e4, 2)} ha</td><td>${num(p.crowns)}</td><td>${num(p.factor, 2)}</td><td>${num(p.trees)}</td></tr>`)
     .join('');
   const params = several
-    ? `<div class="box"><b>Parâmetros informados pelo inspetor</b><br/>Zonas desenhadas sobre a imagem de alta resolução, cada uma com a sua classe; o restante da área (R) tem a classe própria:
-<table><tr><th></th><th>Zona</th><th>Classe</th><th>Área</th><th>Copas</th><th>Fator</th><th>Árvores</th></tr>${plotRows}
-<tr class="hl"><td></td><td>Total</td><td></td><td>${num(r.plots.reduce((a, p) => a + p.areaM2, 0) / 1e4, 2)} ha</td><td>${num(r.crowns)}</td><td></td><td>${num(r.trees)}</td></tr></table>
-Nível de biodiversidade da área: ${level} · ${LEVEL_NAMES[level]}</div>`
-    : `<div class="box"><b>Parâmetros informados pelo inspetor</b><br/>Classe da área: ${inputs.remainderClass} · ${CLASS_NAMES[inputs.remainderClass]} (área avaliada como uma zona única)<br/>Nível de biodiversidade: ${level} · ${LEVEL_NAMES[level]}</div>`;
+    ? `<div class="box"><b>${T.paramsTitle}</b><br/>${T.zonesIntro}
+<table><tr><th></th><th>${T.zone}</th><th>${T.areaClassCol}</th><th>${T.area}</th><th>${T.crowns}</th><th>${T.factor}</th><th>${T.trees}</th></tr>${plotRows}
+<tr class="hl"><td></td><td>${T.total}</td><td></td><td>${num(r.plots.reduce((a, p) => a + p.areaM2, 0) / 1e4, 2)} ha</td><td>${num(r.crowns)}</td><td></td><td>${num(r.trees)}</td></tr></table>
+${T.areaLevel}: ${level} · ${T.levelNames[level]}</div>`
+    : `<div class="box"><b>${T.paramsTitle}</b><br/>${T.singleClass}: ${inputs.remainderClass} · ${T.classNames[inputs.remainderClass]} ${T.singleZone}<br/>${T.level}: ${level} · ${T.levelNames[level]}</div>`;
 
   const eqTrees = several
-    ? `Árvores = Σ (Copas da zona × Fator da classe) = ${r.plots.map(p => `${num(p.crowns)} × ${num(p.factor, 2)}`).join(' + ')} = ${num(r.trees)}`
-    : `Árvores = Copas identificadas × Fator da classe = ${num(r.crowns)} × ${num(r.plots[0].factor, 2)} = ${num(r.trees)}`;
+    ? `${T.trees} = Σ (${T.eqZoneCrowns} × ${T.eqClassFactor}) = ${r.plots.map(p => `${num(p.crowns)} × ${num(p.factor, 2)}`).join(' + ')} = ${num(r.trees)}`
+    : `${T.trees} = ${T.eqCrownsFound} × ${T.eqClassFactor} = ${num(r.crowns)} × ${num(r.plots[0].factor, 2)} = ${num(r.trees)}`;
 
   const h = s2?.history;
   const years = h ? Object.keys(h.years) : [];
-  const established = !h ? '—' : h.establishedBeforeSeries ? 'antes de 2018' : h.establishedSince ? String(h.establishedSince) : 'ainda não estabelecida';
-  const trend = !h ? '—' : { gaining: 'ganhando vegetação', losing: 'perdendo vegetação', stable: 'estável' }[h.trend];
+  const established = !h ? '—' : h.establishedBeforeSeries ? T.establishedBefore2018 : h.establishedSince ? String(h.establishedSince) : T.notEstablished;
+  const trend = !h ? '—' : T.trend[h.trend];
 
   const lc = data.landCover;
-  const uses = lc ? Object.entries(lc.classes).filter(([, v]) => v >= 0.01).map(([k, v]) => `${k} ${pct(v)}`).join(', ') : '—';
-  const nearest = !lc ? '—' : lc.nearestTreeM === null ? 'nenhuma num raio de 500 m' : lc.nearestTreeM < 15 ? 'dentro ou encostada na área' : `${num(lc.nearestTreeM)} m`;
+  const uses = lc ? Object.entries(lc.classes).filter(([, v]) => v >= 0.01).map(([k, v]) => `${landCoverName(k)} ${pct(v)}`).join(', ') : '—';
+  const nearest = !lc ? '—' : lc.nearestTreeM === null ? T.nearestNone : lc.nearestTreeM < 15 ? T.nearestAdjacent : `${num(lc.nearestTreeM)} m`;
 
   const fo = data.fire;
-  const monthBr = (m: string) => `${m.slice(5, 7)}/${m.slice(0, 4)}`;
-  const fireText = !fo ? 'indisponível'
-    : `${fo.yearsInArea.length ? `queimada detectada em ${fo.yearsInArea.join(', ')} (última em ${monthBr(fo.lastInArea!)})` : 'nenhuma queimada detectada na área'} · ${fo.yearsAround.length ? `queimadas no entorno de 1 km em ${fo.yearsAround.join(', ')}` : 'nenhuma no entorno de 1 km'}`;
+  const monthText = (m: string) => dateBr(m.slice(0, 7));
+  const fireText = !fo ? T.unavailable
+    : `${fo.yearsInArea.length ? T.fireInArea(fo.yearsInArea.join(', '), monthText(fo.lastInArea!)) : T.noFireInArea} · ${fo.yearsAround.length ? T.fireAround(fo.yearsAround.join(', ')) : T.noFireAround}`;
   const tp = data.temperature;
-  const tempText = !tp ? 'indisponível' : !tp.scenes || tp.differenceC === null ? 'sem passagens sem nuvem suficientes nos últimos 12 meses'
-    : `área ${num(tp.areaC!, 1)} °C · entorno de ${tp.ringM} m ${num(tp.aroundC!, 1)} °C · a área fica <b>${num(Math.abs(tp.differenceC), 1)} °C ${tp.differenceC < 0 ? 'mais fresca' : 'mais quente'}</b> que o entorno (mediana de ${tp.scenes} passagens sem nuvem)`;
+  const tempText = !tp ? T.unavailable : !tp.scenes || tp.differenceC === null ? T.tempNoScenes
+    : T.tempText(num(tp.areaC!, 1), tp.ringM, num(tp.aroundC!, 1), num(Math.abs(tp.differenceC), 1), tp.differenceC < 0, tp.scenes);
   const cn = data.canopy;
   const canopyAge = cn?.imageDate ? (new Date(data.today).getTime() - new Date(cn.imageDate).getTime()) / (365.25 * 864e5) : null;
-  const canopyText = !cn ? 'indisponível'
-    : `imagem de <b>${dateBr(cn.imageDate)}</b>${canopyAge !== null ? ` (há ${num(canopyAge, 1)} anos)` : ''} · ${pct(cn.tallFraction)} da área com dossel de ${cn.tallM} m ou mais · altura média desse dossel ${num(cn.meanTallHeightM, 1)} m · 5% mais altos acima de ${num(cn.p95HeightM)} m`;
+  const canopyText = !cn ? T.unavailable
+    : T.canopyText(dateBr(cn.imageDate), canopyAge !== null ? num(canopyAge, 1) : null, pct(cn.tallFraction), cn.tallM, num(cn.meanTallHeightM, 1), num(cn.p95HeightM));
 
   const ch = r.change;
-  const changeText = ch.loss
-    ? 'Queda da cobertura lenhosa detectada desde a imagem de alta resolução. A estimativa deve ser revista pelo inspetor.'
-    : ch.gain
-      ? 'Aumento grande da cobertura lenhosa desde a imagem de alta resolução, que não representa mais o estado atual da área. Árvores plantadas depois da data da imagem não entram na contagem, e a estimativa deve ser revista pelo inspetor.'
-      : 'Sem mudança relevante desde a imagem de alta resolução: a cobertura lenhosa e o NDVI se mantiveram estáveis.';
+  const changeText = ch.loss ? T.changeLoss : ch.gain ? T.changeGain : T.changeNone;
   const changeNumbers = s2?.now && s2.atHighResolution
-    ? ` NDVI mediano: ${num(s2.atHighResolution.ndviMedian, 3)} na data da imagem de alta resolução e ${num(s2.now.ndviMedian, 3)} hoje. Fração lenhosa: ${pct(s2.atHighResolution.woodyFraction)} e ${pct(s2.now.woodyFraction)}.`
+    ? T.changeNumbers(num(s2.atHighResolution.ndviMedian, 3), num(s2.now.ndviMedian, 3), pct(s2.atHighResolution.woodyFraction), pct(s2.now.woodyFraction))
     : '';
 
-  const classRows = AREA_CLASSES.map(c => `<tr${r.plots.some(p => p.areaClass === c) ? ' class="hl"' : ''}><td>${c}</td><td>${CLASS_NAMES[c]}</td><td>${num(CLASS_FACTORS[c], 2)}</td></tr>`).join('');
-  const levelRows = BIODIVERSITY_LEVELS.map(n => `<tr${n === level ? ' class="hl"' : ''}><td>${n}</td><td>${LEVEL_NAMES[n]}</td><td>${num(FISHER_ALPHAS[n], 1)}</td></tr>`).join('');
+  const classRows = AREA_CLASSES.map(c => `<tr${r.plots.some(p => p.areaClass === c) ? ' class="hl"' : ''}><td>${c}</td><td>${T.classNames[c]}</td><td>${num(CLASS_FACTORS[c], 2)}</td></tr>`).join('');
+  const levelRows = BIODIVERSITY_LEVELS.map(n => `<tr${n === level ? ' class="hl"' : ''}><td>${n}</td><td>${T.levelNames[n]}</td><td>${num(FISHER_ALPHAS[n], 1)}</td></tr>`).join('');
 
   const marks: [string, string, string][] = [];
-  if (hr.date) marks.push(['alta resolução', hr.date, '#e09f2e']);
-  marks.push(['inspeção', data.today, '#b8452f']);
+  if (hr.date) marks.push([T.markHighRes, hr.date, '#e09f2e']);
+  marks.push([T.markInspection, data.today, '#b8452f']);
 
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><title>Inspeção por satélite</title>${STYLE}</head><body>
-${header(input, 'Inspeção por satélite')}
-<div class="kicker">Relatório de inspeção por satélite</div>
+  return `<!doctype html><html lang="${T.htmlLang}"><head><meta charset="utf-8"/><title>${T.calcTitle}</title>${STYLE}</head><body>
+${header(input, T.calcTitle)}
+<div class="kicker">${T.calcKicker}</div>
 <h1>${esc(regenerator.name)}</h1>
-<div class="sub">${regenerator.id !== undefined ? `Regenerador #${regenerator.id} · ` : ''}área declarada de ${num(data.declaredAreaM2)} m² · estimativa feita com imagens de satélite gratuitas</div>
+<div class="sub">${regenerator.id !== undefined ? T.regeneratorId(regenerator.id) : ''}${T.calcSub(num(data.declaredAreaM2))}</div>
 
-<h2 class="sec">1 · Resultado</h2>
+<h2 class="sec">${T.secResult}</h2>
 <div class="cards">
-<div class="card"><div class="l">Árvores</div><div class="n">${num(r.trees)}</div><div class="f">${num(r.crowns)} copas identificadas × fator da classe</div></div>
-<div class="card"><div class="l">Espécies</div><div class="n">${num(r.species)}</div><div class="f">Nível de biodiversidade ${level} (α ${num(r.alpha, 1)})</div></div>
-<div class="card"><div class="l">Carbono</div><div class="n">${tons(r.carbonT)} t</div><div class="f">${CARBON_KG_PER_TREE} kg por árvore (RegenerationCreditImpact)</div></div>
-<div class="card score"><div class="l">Regeneration Score</div><div class="n">${r.score.total}</div><div class="f">${r.score.trees} (árvores) + ${r.score.species} (biodiversidade), pela tabela do RegenerationIndexRules</div></div>
+<div class="card"><div class="l">${T.cardTrees}</div><div class="n">${num(r.trees)}</div><div class="f">${T.cardTreesHint(num(r.crowns))}</div></div>
+<div class="card"><div class="l">${T.cardSpecies}</div><div class="n">${num(r.species)}</div><div class="f">${T.cardSpeciesHint(level, num(r.alpha, 1))}</div></div>
+<div class="card"><div class="l">${T.cardCarbon}</div><div class="n">${tons(r.carbonT)} t</div><div class="f">${T.cardCarbonHint(CARBON_KG_PER_TREE)}</div></div>
+<div class="card score"><div class="l">${T.cardScore}</div><div class="n">${r.score.total}</div><div class="f">${T.cardScoreHint(r.score.trees, r.score.species)}</div></div>
 </div>
 ${params}
 
-<h2 class="sec">2 · Dados da área</h2>
-<h3>Regenerador</h3>
+<h2 class="sec">${T.secArea}</h2>
+<h3>${T.regenerator}</h3>
 ${regeneratorTable(input)}
-<h3>Contexto</h3>
+<h3>${T.context}</h3>
 <table>
-<tr><td>Bioma (IBGE)</td><td>${data.biome ?? '—'}</td></tr>
-<tr><td>Relevo (Copernicus DEM, 30 m)</td><td>${data.relief ? `altitude ${num(data.relief.altitudeM)} m · declividade média ${num(data.relief.meanSlopeDeg, 1)}° (máxima ${num(data.relief.maxSlopeDeg, 1)}°)` : '—'}</td></tr>
-<tr><td>Uso do solo em 2021 (ESA WorldCover)</td><td>${uses}</td></tr>
-<tr><td>Árvores na vizinhança (anel de ${INDICATORS.neighbourhoodM} m)</td><td>${lc ? `${pct(lc.neighbourhoodTrees)} · árvore mais próxima fora da área: ${nearest}` : '—'}</td></tr>
-<tr><td>Cobertura lenhosa estabelecida</td><td>${established} · tendência dos últimos 5 anos: ${trend}</td></tr>
+<tr><td>${T.biome}</td><td>${data.biome ?? '—'}</td></tr>
+<tr><td>${T.relief}</td><td>${data.relief ? T.reliefText(num(data.relief.altitudeM), num(data.relief.meanSlopeDeg, 1), num(data.relief.maxSlopeDeg, 1)) : '—'}</td></tr>
+<tr><td>${T.landUse}</td><td>${uses}</td></tr>
+<tr><td>${T.neighbourhood(INDICATORS.neighbourhoodM)}</td><td>${lc ? `${pct(lc.neighbourhoodTrees)} · ${T.nearestTree}: ${nearest}` : '—'}</td></tr>
+<tr><td>${T.woodyEstablished}</td><td>${established} · ${T.trend5}: ${trend}</td></tr>
 </table>
-${years.length ? `<table><tr><th>Ano</th>${years.map(y => `<td>${y}</td>`).join('')}</tr><tr><td>Fração lenhosa</td>${years.map(y => `<td>${pct(h!.years[y].woodyFraction)}</td>`).join('')}</tr></table>
-<div class="cap">Fração lenhosa: parte da área com NDVI acima de ${num(S2.woodyNdvi, 2)} mesmo no período seco de cada ano (Sentinel-2).</div>` : ''}
-<h3>Indicadores ambientais</h3>
+${years.length ? `<table><tr><th>${T.year}</th>${years.map(y => `<td>${y}</td>`).join('')}</tr><tr><td>${T.woody}</td>${years.map(y => `<td>${pct(h!.years[y].woodyFraction)}</td>`).join('')}</tr></table>
+<div class="cap">${T.woodyCap(num(S2.woodyNdvi, 2))}</div>` : ''}
+<h3>${T.indicators}</h3>
 <table>
-<tr><td>Fogo (MODIS, ${fo?.period ? `${fo.period[0].slice(0, 4)} a ${fo.period[1].slice(0, 4)}` : '—'})</td><td>${fireText}</td></tr>
-<tr><td>Temperatura da superfície (Landsat 8/9, últimos 12 meses)</td><td>${tempText}</td></tr>
-<tr><td>Altura do dossel (Meta/WRI, 1 m)</td><td>${canopyText}</td></tr>
+<tr><td>${T.fireRow(fo?.period ? T.period(fo.period[0].slice(0, 4), fo.period[1].slice(0, 4)) : '—')}</td><td>${fireText}</td></tr>
+<tr><td>${T.tempRow}</td><td>${tempText}</td></tr>
+<tr><td>${T.canopyRow}</td><td>${canopyText}</td></tr>
 </table>
-<h3>Atualidade das imagens</h3>
+<h3>${T.imageCurrency}</h3>
 <div class="pair">
-<div class="box"><b>Alta resolução</b><br/>${hr.source ?? ''} ${hr.product ?? ''} ${hr.sensor ? `(${hr.sensor})` : ''}, ${num(hr.resolutionM ?? hr.pixelM, 2)} m<br/>Capturada em <b>${dateBr(hr.date)}</b><br/><small>Esri World Imagery${hr.release ? `, versão ${hr.release}` : ''}</small></div>
-<div class="box"><b>Sentinel-2 (ESA/Copernicus)</b><br/>10 m, nova passagem a cada 5 dias<br/>Cena limpa mais recente: <b>${dateBr(s2?.now?.last)}</b><br/><small>${s2?.now?.scenes ?? 0} cenas sem nuvem nos últimos 12 meses</small></div>
+<div class="box"><b>${T.highRes}</b><br/>${hr.source ?? ''} ${hr.product ?? ''} ${hr.sensor ? `(${hr.sensor})` : ''}, ${num(hr.resolutionM ?? hr.pixelM, 2)} m<br/>${T.capturedOn} <b>${dateBr(hr.date)}</b><br/><small>Esri World Imagery${hr.release ? T.release(hr.release) : ''}</small></div>
+<div class="box"><b>Sentinel-2 (ESA/Copernicus)</b><br/>${T.s2Box}<br/>${T.s2Last} <b>${dateBr(s2?.now?.last)}</b><br/><small>${T.s2Scenes(s2?.now?.scenes ?? 0)}</small></div>
 </div>
 <div class="${ch.gain || ch.loss ? 'alerta' : 'ok'}">${changeText}${changeNumbers}</div>
 
 <div class="pb"></div>
-<h2 class="sec">3 · Imagens</h2>
-<h2>Imagem de alta resolução, ${dateBr(hr.date)}</h2>
-<div class="${ch.oldImage ? 'alerta' : 'ok'}">Capturada em ${dateBr(hr.date)}${ch.imageAgeMonths !== null ? `, há ${ch.imageAgeMonths} meses` : ''}. ${ch.oldImage ? 'Imagem antiga: plantios recentes podem não aparecer e a área pode ter mudado.' : 'Imagem recente.'}</div>
+<h2 class="sec">${T.secImages}</h2>
+<h2>${T.highResTitle(dateBr(hr.date))}</h2>
+<div class="${ch.oldImage ? 'alerta' : 'ok'}">${T.capturedAgo(dateBr(hr.date), ch.imageAgeMonths)} ${ch.oldImage ? T.oldImage : T.recentImage}</div>
 <div class="pair"><div>${vhrFigure(input, several, several)}</div><div>${vhrFigure(input, true, false)}</div></div>
-<div class="cap">Polígono on-chain em amarelo${several ? '; à esquerda, as zonas definidas pelo inspetor (Z1, Z2...) e o restante da área (R, em amarelo), com cada copa na cor da zona em que foi contada' : ''}. À direita, os ${num(r.crowns)} ápices de copa de árvore identificados (pontos), base da contagem de árvores. Copa de árvore é vegetação verde e escura com pelo menos 3 m² (${num(data.crowns.crownAreaM2)} m², ${pct(data.crowns.cover)} da área); o capim, mesmo verde, é mais claro e fica de fora. A localização de cada copa está no Apêndice A.</div>
-${input.images.s2TrueColor ? `<h2>Imagem atual (Sentinel-2), ${dateBr(s2?.lastScene?.date)}</h2>
+<div class="cap">${T.vhrCaption(several, num(r.crowns), num(data.crowns.crownAreaM2), pct(data.crowns.cover))}</div>
+${input.images.s2TrueColor ? `<h2>${T.s2Title(dateBr(s2?.lastScene?.date))}</h2>
 <div class="pair"><div>${gridFigure(input.images.s2TrueColor, 600, 600, data.ring, data.sentinel2!.lastScene!.bounds, '')}</div><div>${input.images.s2Ndvi ? gridFigure(input.images.s2Ndvi, 600, 600, data.ring, data.sentinel2!.lastScene!.bounds, '') : ''}</div></div>
-<div class="cap">Cor natural e NDVI (vermelho: solo e capim seco; verde-escuro: vegetação vigorosa) da passagem mais recente sem nuvem. Cada quadrado tem 10 × 10 m.</div>` : ''}
-${s2?.series?.length ? `<h2>Histórico da vegetação</h2>${ndviChart(s2.series, marks)}<div class="cap">NDVI mediano da área em cada passagem limpa do Sentinel-2 (pontos) e mediana móvel de 90 dias (linha).</div>` : ''}
+<div class="cap">${T.s2Caption}</div>` : ''}
+${s2?.series?.length ? `<h2>${T.history}</h2>${ndviChart(s2.series, marks)}<div class="cap">${T.historyCaption}</div>` : ''}
 
 <div class="pb"></div>
-<h2 class="sec">4 · Metodologia</h2>
-<p>O método tem dois passos. A imagem de alta resolução conta as copas de árvore visíveis, e a classe informada pelo inspetor define quantas árvores existem, em média, para cada copa vista do alto: mudas, sub-bosque e árvores encobertas. Os fatores de cada classe são parâmetros da era, calibrados com as inspeções de campo da rede.</p>
+<h2 class="sec">${T.secMethod}</h2>
+<p>${T.methodIntro}</p>
 <div class="eq">${eqTrees}</div>
-${several ? '<p>O inspetor dividiu a área em zonas e escolheu a classe de cada uma, porque partes diferentes da área estão em estágios diferentes. As zonas ficam sempre dentro do polígono on-chain; as copas de cada zona são multiplicadas pelo fator da sua classe.</p>' : ''}
-<table><tr><th>Classe</th><th>Descrição</th><th>Árvores por copa visível</th></tr>${classRows}</table>
-<div class="cap">O fator mede quantas plantas existem para cada copa vista do alto: mudas, sub-bosque e árvores encobertas. Quanto mais madura a vegetação, mais indivíduos ficam sob a copa sem aparecer na imagem.</div>
-<div class="eq">Espécies = α · ln(1 + Árvores / α) = ${num(r.alpha, 1)} · ln(1 + ${num(r.trees)} / ${num(r.alpha, 1)}) = ${num(r.species)}</div>
-<p>É a série logarítmica de Fisher, um modelo clássico de ecologia que liga o número de espécies ao número de indivíduos. O α mede o quanto a comunidade é diversa e vem do nível de biodiversidade informado pelo inspetor:</p>
-<table><tr><th>Nível</th><th>Descrição</th><th class="nc">α</th></tr>${levelRows}</table>
-<div class="cap">Cada nível tem cerca do dobro de diversidade do anterior.${r.speciesCappedByTrees ? ' Como não pode haver mais espécies que árvores, a estimativa foi limitada ao número de árvores.' : ''}</div>
-<div class="eq">Carbono = Árvores × ${CARBON_KG_PER_TREE} kg = ${num(r.trees)} × ${CARBON_KG_PER_TREE} kg = ${tons(r.carbonT)} t</div>
-<p>É a mesma regra do contrato RegenerationCreditImpact, que estima em média 10 kg de carbono por árvore ao ano ao longo de 10 anos. O valor real varia com a espécie, o porte e a idade de cada árvore.</p>
-<p>O score aplica os limites do contrato RegenerationIndexRules ao número de árvores e de espécies estimado.</p>
-<h2>Limitações</h2>
+${several ? `<p>${T.methodZones}</p>` : ''}
+<table><tr><th>${T.areaClassCol}</th><th>${T.description}</th><th>${T.treesPerCrown}</th></tr>${classRows}</table>
+<div class="cap">${T.classCaption}</div>
+<div class="eq">${T.species} = α · ln(1 + ${T.trees} / α) = ${num(r.alpha, 1)} · ln(1 + ${num(r.trees)} / ${num(r.alpha, 1)}) = ${num(r.species)}</div>
+<p>${T.fisher}</p>
+<table><tr><th>${T.levelCol}</th><th>${T.description}</th><th class="nc">α</th></tr>${levelRows}</table>
+<div class="cap">${T.levelCaption}${r.speciesCappedByTrees ? T.speciesCapped : ''}</div>
+<div class="eq">${T.carbon} = ${T.trees} × ${CARBON_KG_PER_TREE} kg = ${num(r.trees)} × ${CARBON_KG_PER_TREE} kg = ${tons(r.carbonT)} t</div>
+<p>${T.carbonText}</p>
+<p>${T.scoreText}</p>
+<h2>${T.limitations}</h2>
 <ul>
-<li>A contagem vem da imagem de alta resolução, com data fixa definida pela Esri (${dateBr(hr.date)} nesta área). Árvores plantadas depois dessa data não entram, e o Sentinel-2 indica se a área mudou desde então.</li>
-<li>Em dossel fechado, várias copas pequenas aparecem como uma só, e o fator da classe compensa isso só em média.</li>
-<li>A espécie não é visível por satélite. A estimativa de biodiversidade depende do número de árvores estimado e do nível de biodiversidade informado pelo inspetor.</li>
-<li>O uso do solo do WorldCover é de 2021, e a altura do dossel da Meta/WRI vem de uma imagem de ${dateBr(cn?.imageDate)}: plantios mais novos não aparecem nela.</li>
-<li>O fogo é detectado em pixels de 500 m, então uma queimada indicada na área pode ter ocorrido logo ao lado. A temperatura vem de pixels térmicos de 100 m, e em áreas pequenas a diferença para o entorno é aproximada.</li>
+${T.limitationItems(dateBr(hr.date), dateBr(cn?.imageDate)).map(item => `<li>${item}</li>`).join('\n')}
 </ul>
-<h2>Fontes</h2>
-<div class="cap">Alta resolução: Esri World Imagery${hr.source ? ` (${hr.source})` : ''}. Sentinel-2 L2A: Copernicus/ESA. Fogo: NASA MODIS MCD64A1 v6.1. Temperatura: USGS Landsat 8/9 Collection 2 nível 2. Uso do solo: ESA WorldCover 2021. Relevo: Copernicus DEM GLO-30. Esses dados via Microsoft Planetary Computer. Altura do dossel: Meta e World Resources Institute (AWS Open Data). Biomas: IBGE 1:250.000. Pontuação: RegenerationIndexRules. Carbono: RegenerationCreditImpact.</div>
+<h2>${T.sources}</h2>
+<div class="cap">${T.sourcesText(hr.source ?? '')}</div>
 
 <div class="pb"></div>
 ${glossary(['polygon', 'declared', 'vhr', 'pixel', 'crown', 'classe', 'zone', 'biodiversity', 'score', 'carbon', 'sentinel2', 'ndvi', 'woody', 'canopy', 'temperature', 'fire', 'landcover', 'biome'])}
 
 <div class="pb"></div>
-<h2>Apêndice A · Copas identificadas (${num(r.crowns)})</h2>
-<div class="cap">Ápices de copa de árvore detectados na imagem de alta resolução de ${dateBr(hr.date)}, em graus decimais (WGS84).</div>
+<h2>${T.appendixTitle(num(r.crowns))}</h2>
+<div class="cap">${T.appendixCaption(dateBr(hr.date))}</div>
 ${crownAppendix(data)}
 </body></html>`;
 }
 
 function crownAppendix(data: SatelliteData): string {
   const list = data.crowns.list;
-  if (!list.length) return '<p>Nenhuma copa de árvore identificada dentro do polígono.</p>';
+  if (!list.length) return `<p>${T.noCrowns}</p>`;
   const COLS = 4;
   const ROWS = 88;
   const pages: string[] = [];
@@ -433,6 +396,7 @@ function crownAppendix(data: SatelliteData): string {
 /* ------------------------------------------------------------ photo report */
 
 export function photoReportHtml(input: ReportInput): string {
+  setLang(input.lang);
   const { data, images, inputs, result: r, regenerator } = input;
   const hr = data.highResolution;
   const sections: string[] = [];
@@ -451,44 +415,45 @@ export function photoReportHtml(input: ReportInput): string {
         return `${(c - loc.col0).toFixed(1)},${(rr - loc.row0).toFixed(1)}`;
       })
       .join(' ');
-    add('Localização', fit(`<div class="fig"><img src="data:image/jpeg;base64,${loc.jpeg}"/><svg viewBox="0 0 ${loc.width} ${loc.height}" preserveAspectRatio="none"><polygon points="${pts}" fill="none" stroke="#e09f2e" stroke-width="${3 * (loc.width / 700)}"/></svg></div>`, loc.width, loc.height, 540),
-      'Polígono on-chain da área (amarelo) e entorno. Esri World Imagery.');
+    add(T.location, fit(`<div class="fig"><img src="data:image/jpeg;base64,${loc.jpeg}"/><svg viewBox="0 0 ${loc.width} ${loc.height}" preserveAspectRatio="none"><polygon points="${pts}" fill="none" stroke="#e09f2e" stroke-width="${3 * (loc.width / 700)}"/></svg></div>`, loc.width, loc.height, 540),
+      T.locationCaption);
   }
-  add(`Imagem de alta resolução, ${dateBr(hr.date)}`, fit(vhrFigure(input, false, false), vhr.width, vhr.height),
-    `${hr.source ?? ''} ${hr.product ?? ''} ${hr.sensor ? `(${hr.sensor})` : ''}, capturada em ${dateBr(hr.date)}. Polígono on-chain em amarelo.`);
-  add('Copas de árvore identificadas', fit(vhrFigure(input, true, false), vhr.width, vhr.height),
-    `${num(r.crowns)} ápices de copa de árvore (pontos amarelos), base da contagem de árvores.`);
+  const source = `${hr.source ?? ''} ${hr.product ?? ''} ${hr.sensor ? `(${hr.sensor})` : ''}`;
+  add(T.highResTitle(dateBr(hr.date)), fit(vhrFigure(input, false, false), vhr.width, vhr.height),
+    T.highResCaption(source, dateBr(hr.date)));
+  add(T.crownsTitle, fit(vhrFigure(input, true, false), vhr.width, vhr.height),
+    T.crownsCaption(num(r.crowns)));
   if (inputs.plots.length) {
-    const list = r.plots.map((p, i) => `${p.remainder ? 'R Restante da área' : `Z${i + 1} ${esc(p.name)}`} (classe ${p.areaClass}, ${num(p.crowns)} copas)`).join('; ');
-    add('Zonas definidas pelo inspetor', fit(vhrFigure(input, true, true), vhr.width, vhr.height), `${list}. Cada copa aparece na cor da zona em que foi contada.`);
+    const list = r.plots.map((p, i) => T.zoneItem(p.remainder ? `R ${T.remainder}` : `Z${i + 1} ${esc(p.name)}`, p.areaClass, num(p.crowns))).join('; ');
+    add(T.zonesTitle, fit(vhrFigure(input, true, true), vhr.width, vhr.height), T.zonesCaption(list));
   }
   if (images.s2TrueColor) {
-    add(`Sentinel-2, ${dateBr(data.sentinel2?.lastScene?.date)}`,
+    add(T.s2PhotoTitle(dateBr(data.sentinel2?.lastScene?.date)),
       `<div class="pair"><div>${gridFigure(images.s2TrueColor, 600, 600, data.ring, data.sentinel2!.lastScene!.bounds, '')}</div><div>${images.s2Ndvi ? gridFigure(images.s2Ndvi, 600, 600, data.ring, data.sentinel2!.lastScene!.bounds, '') : ''}</div></div>`,
-      'Passagem mais recente sem nuvem sobre a área, em cor natural e NDVI. Pixel de 10 m.');
+      T.s2PhotoCaption);
   }
   if (images.canopy && data.canopy) {
     const c = images.canopy;
-    add(`Altura do dossel, imagem de ${dateBr(data.canopy.imageDate)}`,
+    add(T.canopyTitle(dateBr(data.canopy.imageDate)),
       fit(gridFigure(`data:image/jpeg;base64,${c.jpeg}`, c.width, c.height, data.ring, c.bounds,
-        rampLegend('0 m', `${num(images.canopyMax ?? 20)} m`, ['#ffffe5', '#d9f0a3', '#78c679', '#238443', '#004529'], 'Altura do dossel')), c.width, c.height, 520),
-      `Meta e World Resources Institute, altura do dossel com pixel de 1 m estimada a partir de imagem de satélite de ${dateBr(data.canopy.imageDate)}. Plantios feitos depois dessa data não aparecem.`);
+        rampLegend('0 m', `${num(images.canopyMax ?? 20)} m`, ['#ffffe5', '#d9f0a3', '#78c679', '#238443', '#004529'], T.canopyLegend)), c.width, c.height, 520),
+      T.canopyCaption(dateBr(data.canopy.imageDate)));
   }
   if (images.temperature && data.temperature?.scenes) {
     const t = images.temperature;
     const tp = data.temperature;
-    add('Temperatura da superfície',
+    add(T.temperatureTitle,
       fit(gridFigure(`data:image/jpeg;base64,${t.jpeg}`, t.width, t.height, data.ring, t.bounds,
-        rampLegend(`${num(t.min, 1)} °C`, `${num(t.max, 1)} °C`, ['#313695', '#74add1', '#ffffbf', '#f46d43', '#a50026'], 'Temperatura da superfície')), t.width, t.height, 520),
-      `Landsat 8/9, mediana de ${tp.scenes} passagens sem nuvem entre ${dateBr(tp.dates[0])} e ${dateBr(tp.dates[tp.dates.length - 1])}, pixel de 30 m (sensor térmico de 100 m). A área fica ${num(Math.abs(tp.differenceC ?? 0), 1)} °C ${(tp.differenceC ?? 0) < 0 ? 'mais fresca' : 'mais quente'} que o entorno de ${tp.ringM} m.`);
+        rampLegend(`${num(t.min, 1)} °C`, `${num(t.max, 1)} °C`, ['#313695', '#74add1', '#ffffbf', '#f46d43', '#a50026'], T.temperatureTitle)), t.width, t.height, 520),
+      T.temperatureCaption(tp.scenes, dateBr(tp.dates[0]), dateBr(tp.dates[tp.dates.length - 1]), num(Math.abs(tp.differenceC ?? 0), 1), (tp.differenceC ?? 0) < 0, tp.ringM));
   }
 
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><title>Fotos da inspeção por satélite</title>${STYLE}</head><body>
-${header(input, 'Relatório de fotos')}
-<div class="kicker">Relatório de fotos da inspeção por satélite</div>
+  return `<!doctype html><html lang="${T.htmlLang}"><head><meta charset="utf-8"/><title>${T.photoTitle}</title>${STYLE}</head><body>
+${header(input, T.photoHeader)}
+<div class="kicker">${T.photoKicker}</div>
 <h1>${esc(regenerator.name)}</h1>
-<div class="sub">${regenerator.id !== undefined ? `Regenerador #${regenerator.id} · ` : ''}área declarada de ${num(data.declaredAreaM2)} m² · complemento do relatório de cálculo da mesma inspeção</div>
-<h2 class="sec">Dados do regenerador</h2>
+<div class="sub">${regenerator.id !== undefined ? T.regeneratorId(regenerator.id) : ''}${T.photoSub(num(data.declaredAreaM2))}</div>
+<h2 class="sec">${T.regeneratorData}</h2>
 ${regeneratorTable(input)}
 ${sections.join('\n')}
 <div class="pb"></div>

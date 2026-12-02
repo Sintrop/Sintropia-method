@@ -4,6 +4,8 @@ import { CoordinateProps } from '../../types/regenerator';
 import { LogoBase64 } from '../../data/base64/images';
 import { RCLogoBase64 } from '../../data/base64/images';
 import { reportMapSection } from './reportMapSection';
+import { INSPECTION_REPORT_TEXT } from './reportText';
+import { Lang } from '../report/format';
 
 interface GenerateReportProofPhotosProps {
   areaName: string;
@@ -18,6 +20,7 @@ interface GenerateReportProofPhotosProps {
   version: string;
   mapImage?: string;
   fileName: string;
+  lang: Lang;
 }
 
 const styleHTML = `
@@ -91,11 +94,14 @@ export async function generateReportProofPhotos(
     mapImage,
     fileName,
     date,
+    lang,
   } = props;
+  const T = INSPECTION_REPORT_TEXT[lang];
 
   const htmlContent = `
-    <html>
+    <html lang="${T.htmlLang}">
       <head>
+        <meta charset="utf-8" />
         ${styleHTML}
       </head>
       <body>
@@ -106,7 +112,7 @@ export async function generateReportProofPhotos(
           />
 
           <div class="div-flex-row">
-            <h2>Proof Photos</h2>
+            <h2>${T.proofPhotos}</h2>
           </div>
         </div>
 
@@ -117,35 +123,33 @@ export async function generateReportProofPhotos(
             class="logo-rc"
           />
           <p class="text-center text-limit">
-            This report was automatically generated using Sintropia Method version ${version}. It is designed
-            to help inspectors to perform the Regeneration Credit inspections. The goal is to measure how many tress
-            over 1m high and 3cm of diameter there is on the regeneration area, and of how many different species.
+            ${T.introPhotos(version)}
           </p>
         </div>
         
-        <h4 class"text-center">${areaName}</h4>
-        <p class"text-center">Generated on: ${date}</p>
+        <h4 class="text-center">${areaName}</h4>
+        <p class="text-center">${T.generatedOn(date)}</p>
 
-        <h2 class="text-center">Regenerator Data</h2>
-        <h4>Regenerator Address:</h4>
+        <h2 class="text-center">${T.regeneratorData}</h2>
+        <h4>${T.regeneratorWallet}</h4>
         <p>${regenerator.address}</p>
 
         <div class="div-flex-row">
           <div class="map-coordinates-box">
-            <h4>Area size: ${areaSize}</h4>
+            <h4>${T.areaSize(areaSize)}</h4>
             ${listCoordinates(coordinates)}
           </div>
         </div>
 
-        ${reportMapSection(mapImage, false)}
+        ${reportMapSection(mapImage, false, lang)}
         
-        <h3>Proof photo with regenerator</h3>
+        <h3>${T.photoWithRegenerator}</h3>
         <img
           class="map-img"
           src="${proofPhoto}"
         />
 
-        <h3>Proof photos of area</h3>
+        <h3>${T.photosOfArea}</h3>
         <div class="div-flex-wrap">
           ${listProofPhotos(proofPhotos)}
         </div>

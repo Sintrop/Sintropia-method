@@ -1,7 +1,6 @@
 import { RefObject, useState } from 'react';
 import { Alert } from 'react-native';
 import Share from 'react-native-share';
-import { format } from 'date-fns';
 import type { MapViewRef } from '@maplibre/maplibre-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSQLite } from './useSQLite';
@@ -22,6 +21,7 @@ import { generateReportProofPhotos } from '../services/inspection/generateReport
 import { extrapolateTreesToArea } from '../services/inspection/extrapolateTreesToArea';
 import { reportFileName } from '../services/report/reportFileName';
 import { APP_VERSION } from '../constants/app';
+import { appLang, dateOf, num } from '../services/report/format';
 
 export interface ExportProgress {
   percent: number;
@@ -77,12 +77,14 @@ export function useReportExport(
   }
 
   function commonData(target: AreaDBProps, now: Date) {
+    const lang = appLang();
     return {
+      lang,
       areaName: target.name,
       coordinates: JSON.parse(target.coordinates) as CoordinateProps[],
-      areaSize: `${Intl.NumberFormat('pt-BR').format(target.size)} m²`,
+      areaSize: `${num(target.size, 0, lang)} m²`,
       regenerator: { address: target.regeneratorAddress },
-      date: format(now, 'dd/MM/yyyy'),
+      date: dateOf(now, lang),
       version: APP_VERSION,
     };
   }

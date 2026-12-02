@@ -12,6 +12,7 @@ import colors from '../../theme/colors';
 const languages = [
   { value: 'pt', label: 'Português' },
   { value: 'en', label: 'English' },
+  { value: 'es', label: 'Español' },
 ];
 
 export function LanguageSelector(): React.JSX.Element {

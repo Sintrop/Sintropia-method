@@ -6,7 +6,8 @@ import {
   SatelliteData,
   SatelliteResult,
 } from '../../../../services/satellite/analysis';
-import { ReportImages, dateBr, num } from '../../../../services/satellite/report';
+import { ReportImages } from '../../../../services/satellite/report';
+import { dateText as dateBr, num } from '../../../../services/report/format';
 import { SatelliteMeta } from '../../../../services/satellite/storage';
 import { SatelliteReportKind } from '../../../../services/satellite/exportReports';
 import { zoneColor } from '../../../../services/satellite/era';

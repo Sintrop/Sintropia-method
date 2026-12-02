@@ -41,7 +41,7 @@ export function HomeScreen({ navigation }: ScreenProps): React.JSX.Element {
 
   function handleOpenPrivacyPolicy() {
     Linking.openURL(
-      `https://regenerationcredit.org/${language.toLowerCase()}/methods/sintropia/privacy-policy`,
+      `https://regenerationcredit.org/${language === 'pt' ? 'pt' : 'en'}/methods/sintropia/privacy-policy`,
     );
   }
 
