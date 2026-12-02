@@ -75,13 +75,10 @@ target 'Sintropia' do
       end
     end
     
-    $RNMapboxMaps.post_install(installer)
+    $MLRN.post_install(installer)
     # ... other post install hooks  
   end
 end
 
-pre_install do |installer|
-  $RNMapboxMaps.pre_install(installer)
-end
 
 pod 'react-native-config', :path => '../node_modules/react-native-config'

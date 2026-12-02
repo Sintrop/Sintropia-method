@@ -4,13 +4,13 @@ import { Screen } from '../../../components/Screen/Screen';
 import { useTranslation } from 'react-i18next';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PreInspectionStackParamsList } from '../../../routes/PreInspectionRoutes';
-import Mapbox, {
+import {
   Camera,
   FillLayer,
   MapView,
   ShapeSource,
-  StyleURL,
-} from '@rnmapbox/maps';
+  } from '@maplibre/maplibre-react-native';
+import { SATELLITE_STYLE } from '../../../services/map/mapStyles';
 import { Polyline } from '../../../components/Map/Polyline';
 import { useInspectionContext } from '../../../hooks/useInspectionContext';
 import { useFitBounds } from '../../../hooks/useFitBounds';
@@ -21,14 +21,9 @@ import { Badge } from '../../../components/ui/Badge';
 import { SectionTitle } from '../../../components/ui/SectionTitle';
 import { Icon, IconName } from '../../../components/Icon/Icon';
 import colors from '../../../theme/colors';
-import Config from 'react-native-config';
 
-Mapbox.setAccessToken(Config.MAPBOX_ACCESS_TOKEN ?? '');
 
-/** Below this size counting every tree is feasible; above it, sample. */
-const MANUAL_MAX_AREA = 5000;
-
-type Method = 'manual' | 'sampling';
+type Method = 'sampling' | 'satellite';
 
 type ScreenProps = NativeStackScreenProps<
   PreInspectionStackParamsList,
@@ -39,9 +34,7 @@ export function AreaPreviewScreen({ route }: ScreenProps) {
   const { coords, regenerator } = route.params;
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
-  const [method, setMethod] = useState<Method>(
-    regenerator.totalArea <= MANUAL_MAX_AREA ? 'manual' : 'sampling',
-  );
+  const [method, setMethod] = useState<Method>('sampling');
 
   const ring = useMemo(() => areaRing(coords), [coords]);
   const bounds = useMemo(() => boundsOf(ring), [ring]);
@@ -51,6 +44,7 @@ export function AreaPreviewScreen({ route }: ScreenProps) {
     setLoading(true);
     await startInspection({
       regenerator: {
+        id: regenerator.id,
         address: regenerator.regeneratorWallet,
         name: regenerator.name,
       },
@@ -93,9 +87,8 @@ export function AreaPreviewScreen({ route }: ScreenProps) {
       <View className="rounded-3xl overflow-hidden mt-4 border border-line">
         <MapView
           style={styles.mapContainer}
-          styleURL={StyleURL.SatelliteStreet}
+          mapStyle={SATELLITE_STYLE}
           onDidFinishLoadingMap={onMapLoaded}
-          scaleBarEnabled={false}
         >
           <Camera ref={cameraRef} defaultSettings={defaultSettings} />
           <ShapeSource
@@ -140,17 +133,17 @@ export function AreaPreviewScreen({ route }: ScreenProps) {
       />
       <MethodOption
         icon="target"
-        title={t('sampling')}
-        description={t('areaPreviewScreen.samplingDescription')}
+        title={t('satelliteMethod.inPerson')}
+        description={t('satelliteMethod.inPersonDescription')}
         selected={method === 'sampling'}
         onPress={() => setMethod('sampling')}
       />
       <MethodOption
-        icon="tree"
-        title={t('manual')}
-        description={t('areaPreviewScreen.manualDescription')}
-        selected={method === 'manual'}
-        onPress={() => setMethod('manual')}
+        icon="globe"
+        title={t('satelliteMethod.satellite')}
+        description={t('satelliteMethod.satelliteDescription')}
+        selected={method === 'satellite'}
+        onPress={() => setMethod('satellite')}
       />
     </Screen>
   );

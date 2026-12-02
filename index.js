@@ -1,3 +1,4 @@
+import './src/polyfills/materializeFetch';
 /**
  * @format
  */

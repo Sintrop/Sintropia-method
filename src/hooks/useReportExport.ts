@@ -2,7 +2,7 @@ import { RefObject, useState } from 'react';
 import { Alert } from 'react-native';
 import Share from 'react-native-share';
 import { format } from 'date-fns';
-import { MapView } from '@rnmapbox/maps';
+import type { MapViewRef } from '@maplibre/maplibre-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSQLite } from './useSQLite';
 import {
@@ -36,7 +36,7 @@ export interface ExportProgress {
 export function useReportExport(
   area: AreaDBProps | undefined,
   method: string,
-  mapRef: RefObject<MapView>,
+  mapRef: RefObject<MapViewRef>,
 ) {
   const { t } = useTranslation();
   const {

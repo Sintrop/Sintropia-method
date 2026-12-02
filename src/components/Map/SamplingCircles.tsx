@@ -5,7 +5,8 @@ import {
   LineLayer,
   ShapeSource,
   SymbolLayer,
-} from '@rnmapbox/maps';
+} from '@maplibre/maplibre-react-native';
+import { MAP_FONT } from '../../services/map/mapStyles';
 import { SamplingDBProps } from '../../types/database';
 import {
   parseStoredCoordinate,
@@ -98,6 +99,7 @@ export function SamplingCircles({
             id="samplings-labels"
             style={{
               textField: ['get', 'number'],
+              textFont: MAP_FONT,
               textSize: 13,
               textColor: '#ffffff',
               textAllowOverlap: true,

@@ -2,7 +2,7 @@ import React, { useMemo, useRef } from 'react';
 import { ActivityIndicator, Image, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { MapView } from '@rnmapbox/maps';
+import type { MapViewRef } from '@maplibre/maplibre-react-native';
 import { Screen } from '../../../components/Screen/Screen';
 import { InspectionStackParamsList } from '../../../routes/InspectionRoutes';
 import { CoordinateProps } from '../../../types/regenerator';
@@ -18,15 +18,22 @@ import { Icon } from '../../../components/Icon/Icon';
 import colors from '../../../theme/colors';
 import { Calculation } from './components/Calculation/Calculation';
 import { LoadingGeneratingPdf } from './components/LoadingGeneratingPdf/LoadingGeneratingPdf';
+import { SatelliteReport } from '../SatelliteScreen/SatelliteReport';
 
 type ScreenProps = NativeStackScreenProps<
   InspectionStackParamsList,
   'ReportScreen'
 >;
-export function ReportScreen({ route }: ScreenProps) {
+export function ReportScreen(props: ScreenProps) {
+  const { collectionMethod, area } = props.route.params;
+  if (collectionMethod === 'satellite') return <SatelliteReport area={area} />;
+  return <FieldReportScreen {...props} />;
+}
+
+function FieldReportScreen({ route }: ScreenProps) {
   const { collectionMethod, area } = route.params;
   const { t } = useTranslation();
-  const mapRef = useRef<MapView>(null);
+  const mapRef = useRef<MapViewRef>(null);
   const { samplings, trees, biodiversity, loaded } = useCollectionData(area.id);
   const { progress, shareInspectionReport, shareProofPhotos } = useReportExport(
     area,

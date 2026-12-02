@@ -79,9 +79,7 @@ export function HomeScreen({ navigation }: ScreenProps): React.JSX.Element {
           </Text>
           <Text className="text-sm text-muted mt-1">
             {Intl.NumberFormat('pt-BR').format(areaOpened.size)} m² ·{' '}
-            {areaOpened.collectionMethod === 'manual'
-              ? t('manual')
-              : t('sampling')}
+{methodLabel(areaOpened.collectionMethod, t)}
           </Text>
           <AppButton
             title={t('homeScreen.continueCollection')}
@@ -145,9 +143,7 @@ export function HomeScreen({ navigation }: ScreenProps): React.JSX.Element {
               </Text>
               <Text className="text-xs text-muted">
                 {Intl.NumberFormat('pt-BR').format(area.size)} m² ·{' '}
-                {area.collectionMethod === 'manual'
-                  ? t('manual')
-                  : t('sampling')}
+{methodLabel(area.collectionMethod, t)}
               </Text>
             </View>
             <Icon name="chevronRight" size={20} color={colors.muted} />
@@ -167,4 +163,10 @@ export function HomeScreen({ navigation }: ScreenProps): React.JSX.Element {
       </View>
     </Screen>
   );
+}
+
+function methodLabel(method: string, t: (key: string) => string) {
+  if (method === 'satellite') return t('satelliteMethod.satellite');
+  if (method === 'manual') return t('manual');
+  return t('satelliteMethod.inPerson');
 }
