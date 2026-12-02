@@ -13,7 +13,7 @@ import { Bounds, Ring, allRings, centroid, closeRing, outerRings } from './geome
 import { Mosaic, toPixel } from './highResolution';
 import { ImageCrop, cropProjector } from './images';
 import { REPORT_TEXT, ReportText } from './reportText';
-import { Lang, dateText, num as formatNum } from '../report/format';
+import { Lang, dateText, num as formatNum } from '../format';
 
 export interface ReportImages {
   vhr: ImageCrop;

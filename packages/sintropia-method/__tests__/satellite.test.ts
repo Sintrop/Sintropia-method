@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
-import { fisherSpecies, indexPoints } from '../src/services/satellite/era';
-import { computeResult, SatelliteData } from '../src/services/satellite/analysis';
-import { rasterize } from '../src/services/satellite/geometry';
-import { parseNpy } from '../src/services/satellite/planetary';
+import { fisherSpecies, indexPoints } from '../src/satellite/era';
+import { computeResult, SatelliteData } from '../src/satellite/analysis';
+import { rasterize } from '../src/satellite/geometry';
+import { parseNpy } from '../src/satellite/planetary';
 
 // 100 m × 100 m square near Santa Terra
 const d = 100 / 111320;

@@ -1,4 +1,4 @@
-import { Lang, num } from '../report/format';
+import { Lang, num } from '../format';
 import { INDEX_POINTS, SPECIES_THRESHOLDS, TREES_THRESHOLDS } from '../satellite/era';
 
 /** Text of the in-person inspection reports in each app language. */

@@ -5,12 +5,12 @@ import {
   InspectorInputs,
   SatelliteData,
   SatelliteResult,
-} from '../../../../services/satellite/analysis';
-import { ReportImages } from '../../../../services/satellite/report';
+} from '@sintrop/sintropia-method';
+import { ReportImages } from '@sintrop/sintropia-method';
 import { dateText as dateBr, num } from '../../../../services/report/format';
 import { SatelliteMeta } from '../../../../services/satellite/storage';
 import { SatelliteReportKind } from '../../../../services/satellite/exportReports';
-import { zoneColor } from '../../../../services/satellite/era';
+import { zoneColor } from '@sintrop/sintropia-method';
 import { Card } from '../../../../components/ui/Card';
 import { Icon, IconName } from '../../../../components/Icon/Icon';
 import colors from '../../../../theme/colors';

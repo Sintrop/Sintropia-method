@@ -1,5 +1,5 @@
 import RNFS from 'react-native-fs';
-import { ESRI_TILE_TEMPLATE } from '../satellite/highResolution';
+import { ESRI_TILE_TEMPLATE } from '@sintrop/sintropia-method';
 
 /**
  * Map styles built only on free imagery, so the maps never depend on an

@@ -34,7 +34,7 @@ import {
   SamplingShape,
 } from '../../../../utils/geo';
 import { FieldPosition } from '../../../../utils/fieldPosition';
-import { getRandomPointInPolygon } from '../../../../services/inspection/getRandomPointInPolygon';
+import { getRandomPointInPolygon } from '@sintrop/sintropia-method';
 import colors from '../../../../theme/colors';
 import { ItemDetailSheet, SelectedItem } from './ItemDetailSheet';
 import { RegisterRequest } from './RegisterFlow';

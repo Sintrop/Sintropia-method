@@ -9,10 +9,10 @@ import {
   StepProgress,
   collectSatelliteData,
   computeResult,
-} from '../services/satellite/analysis';
-import { ringFromCoordinates } from '../services/satellite/geometry';
-import { buildDataImages, buildMosaicImages } from '../services/satellite/reportImages';
-import { ReportImages } from '../services/satellite/report';
+} from '@sintrop/sintropia-method';
+import { ringFromCoordinates } from '@sintrop/sintropia-method';
+import { buildDataImages, buildMosaicImages } from '@sintrop/sintropia-method';
+import { ReportImages } from '@sintrop/sintropia-method';
 import { SatelliteMeta, satelliteStorage } from '../services/satellite/storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 

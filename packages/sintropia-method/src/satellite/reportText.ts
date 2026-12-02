@@ -1,4 +1,4 @@
-import { Lang } from '../report/format';
+import { Lang } from '../format';
 
 /**
  * Text of the satellite inspection reports in each app language. Values that

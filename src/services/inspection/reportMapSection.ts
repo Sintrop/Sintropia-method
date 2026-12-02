@@ -1,4 +1,4 @@
-import { INSPECTION_REPORT_TEXT } from './reportText';
+import { INSPECTION_REPORT_TEXT } from '@sintrop/sintropia-method';
 import { Lang } from '../report/format';
 
 /**

@@ -24,11 +24,11 @@ import {
   Plot,
   SatelliteData,
   SatelliteResult,
-} from '../../../../services/satellite/analysis';
+} from '@sintrop/sintropia-method';
 import {
   BIODIVERSITY_LEVELS,
   zoneColor,
-} from '../../../../services/satellite/era';
+} from '@sintrop/sintropia-method';
 import {
   LonLat,
   centroid,
@@ -36,7 +36,7 @@ import {
   outerRings,
   pointInRing,
   zoneInsideArea,
-} from '../../../../services/satellite/geometry';
+} from '@sintrop/sintropia-method';
 import { num } from '../../../../services/report/format';
 import { useFitBounds } from '../../../../hooks/useFitBounds';
 import { boundsOf } from '../../../../utils/geo';

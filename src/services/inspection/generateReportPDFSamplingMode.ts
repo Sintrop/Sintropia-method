@@ -1,11 +1,11 @@
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import { BiodiversityDBProps, TreeDBProps } from '../../types/database';
 import { CoordinateProps } from '../../types/regenerator';
-import { calculateAreaCircle } from './calculateAreaCircle';
+import { calculateAreaCircle } from '@sintrop/sintropia-method';
 import { LogoBase64 } from '../../data/base64/images';
 import { RCLogoBase64 } from '../../data/base64/images';
 import { reportMapSection } from './reportMapSection';
-import { INSPECTION_REPORT_TEXT, InspectionReportText, regenerationIndexSection } from './reportText';
+import { INSPECTION_REPORT_TEXT, InspectionReportText, regenerationIndexSection } from '@sintrop/sintropia-method';
 import { Lang, num } from '../report/format';
 
 export interface SamplingPDFProps {

@@ -1,8 +1,8 @@
 import React from 'react';
 import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { SatelliteData, StepProgress } from '../../../../services/satellite/analysis';
-import { ReportImages } from '../../../../services/satellite/report';
+import { SatelliteData, StepProgress } from '@sintrop/sintropia-method';
+import { ReportImages } from '@sintrop/sintropia-method';
 import { dateText as dateBr, num } from '../../../../services/report/format';
 import { AppButton } from '../../../../components/ui/AppButton';
 import { Card } from '../../../../components/ui/Card';

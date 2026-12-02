@@ -3,8 +3,8 @@ import { ActivityIndicator, Alert, Modal, Platform, Text, TouchableOpacity, View
 import { WebView } from 'react-native-webview';
 import Share from 'react-native-share';
 import { useTranslation } from 'react-i18next';
-import { InspectorInputs, SatelliteData } from '../../../../services/satellite/analysis';
-import { ReportImages } from '../../../../services/satellite/report';
+import { InspectorInputs, SatelliteData } from '@sintrop/sintropia-method';
+import { ReportImages } from '@sintrop/sintropia-method';
 import { SatelliteMeta } from '../../../../services/satellite/storage';
 import {
   SatelliteReportKind,

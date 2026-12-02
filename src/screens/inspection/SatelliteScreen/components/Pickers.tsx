@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { AREA_CLASSES, AreaClass } from '../../../../services/satellite/era';
+import { AREA_CLASSES, AreaClass } from '@sintrop/sintropia-method';
 import { Icon } from '../../../../components/Icon/Icon';
 
 export function ClassPicker({

@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
 import { Image, View } from 'react-native';
 import Svg, { Circle, Polygon } from 'react-native-svg';
-import { SatelliteData } from '../../../../services/satellite/analysis';
-import { Ring } from '../../../../services/satellite/geometry';
-import { Mosaic } from '../../../../services/satellite/highResolution';
-import { ImageCrop, cropProjector } from '../../../../services/satellite/images';
+import { SatelliteData } from '@sintrop/sintropia-method';
+import { Ring } from '@sintrop/sintropia-method';
+import { Mosaic } from '@sintrop/sintropia-method';
+import { ImageCrop, cropProjector } from '@sintrop/sintropia-method';
 
 interface Props {
   data: SatelliteData;

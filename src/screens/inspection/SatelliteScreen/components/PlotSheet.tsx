@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Plot } from '../../../../services/satellite/analysis';
+import { Plot } from '@sintrop/sintropia-method';
 import { BottomSheet } from '../../../../components/ui/BottomSheet';
 import { AppButton } from '../../../../components/ui/AppButton';
 import colors from '../../../../theme/colors';

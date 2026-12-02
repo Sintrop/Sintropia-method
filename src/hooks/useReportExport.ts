@@ -18,7 +18,7 @@ import {
   SamplingPDFProps,
 } from '../services/inspection/generateReportPDFSamplingMode';
 import { generateReportProofPhotos } from '../services/inspection/generateReportProofPhotos';
-import { extrapolateTreesToArea } from '../services/inspection/extrapolateTreesToArea';
+import { extrapolateTreesToArea } from '@sintrop/sintropia-method';
 import { reportFileName } from '../services/report/reportFileName';
 import { APP_VERSION } from '../constants/app';
 import { appLang, dateOf, num } from '../services/report/format';

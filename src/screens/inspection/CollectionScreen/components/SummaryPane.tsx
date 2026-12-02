@@ -15,7 +15,7 @@ import { AppButton } from '../../../../components/ui/AppButton';
 import { Icon } from '../../../../components/Icon/Icon';
 import { SectionTitle } from '../../../../components/ui/SectionTitle';
 import { AreaDBProps } from '../../../../types/database';
-import { calculateAreaCircle } from '../../../../services/inspection/calculateAreaCircle';
+import { calculateAreaCircle } from '@sintrop/sintropia-method';
 import colors from '../../../../theme/colors';
 
 export interface Requirement {

@@ -15,7 +15,7 @@ import {
 import { runPool } from './highResolution';
 import { cropItem, gridSize, median, percentile, searchItems } from './planetary';
 import { gridMask } from './sentinel2';
-import biomes from '../../data/biomes.json';
+import biomes from '../data/biomes.json';
 
 /* ------------------------------------------------------------------ helpers */
 

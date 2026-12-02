@@ -1,9 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
-import { computeResult, InspectorInputs, SatelliteData } from '../src/services/satellite/analysis';
-import { calculationReportHtml, photoReportHtml, ReportInput } from '../src/services/satellite/report';
-import { REPORT_TEXT } from '../src/services/satellite/reportText';
-import { regenerationIndexSection } from '../src/services/inspection/reportText';
-import { LANGS, dateText, num, toLang } from '../src/services/report/format';
+import { computeResult, InspectorInputs, SatelliteData } from '../src/satellite/analysis';
+import { calculationReportHtml, photoReportHtml, ReportInput } from '../src/satellite/report';
+import { REPORT_TEXT } from '../src/satellite/reportText';
+import { regenerationIndexSection } from '../src/inPerson/reportText';
+import { LANGS, dateText, num, toLang } from '../src/format';
 
 const d = 100 / 111320;
 const lat0 = -20.58;

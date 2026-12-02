@@ -1,6 +1,6 @@
 import RNFS from 'react-native-fs';
-import { InspectorInputs, SatelliteData } from './analysis';
-import { ReportImages } from './report';
+import { InspectorInputs, SatelliteData } from '@sintrop/sintropia-method';
+import { ReportImages } from '@sintrop/sintropia-method';
 
 /**
  * Files of a satellite inspection, kept per area in the app's documents

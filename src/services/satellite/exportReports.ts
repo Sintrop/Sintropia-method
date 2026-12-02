@@ -1,7 +1,7 @@
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import { format } from 'date-fns';
-import { InspectorInputs, SatelliteData, computeResult } from './analysis';
-import { ReportImages, calculationReportHtml, photoReportHtml } from './report';
+import { InspectorInputs, SatelliteData, computeResult } from '@sintrop/sintropia-method';
+import { ReportImages, calculationReportHtml, photoReportHtml } from '@sintrop/sintropia-method';
 import { SatelliteMeta } from './storage';
 import { RCLogoBase64 } from '../../data/base64/images';
 import { reportFileName } from '../report/reportFileName';

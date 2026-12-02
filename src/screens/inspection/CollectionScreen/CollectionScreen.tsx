@@ -22,7 +22,7 @@ import {
   getFieldPosition,
 } from '../../../utils/fieldPosition';
 import { samplingShapes } from '../../../components/Map/SamplingCircles';
-import { extrapolateTreesToArea } from '../../../services/inspection/extrapolateTreesToArea';
+import { extrapolateTreesToArea } from '@sintrop/sintropia-method';
 import { FieldMap } from './components/FieldMap';
 import { PhotosPane, MIN_AREA_PHOTOS } from './components/PhotosPane';
 import { Requirement, SummaryPane } from './components/SummaryPane';

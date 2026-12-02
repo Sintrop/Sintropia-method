@@ -4,7 +4,7 @@ import { CoordinateProps } from '../../types/regenerator';
 import { LogoBase64 } from '../../data/base64/images';
 import { RCLogoBase64 } from '../../data/base64/images';
 import { reportMapSection } from './reportMapSection';
-import { INSPECTION_REPORT_TEXT, InspectionReportText, regenerationIndexSection } from './reportText';
+import { INSPECTION_REPORT_TEXT, InspectionReportText, regenerationIndexSection } from '@sintrop/sintropia-method';
 import { Lang } from '../report/format';
 
 interface GenerateReportPDFProps {
