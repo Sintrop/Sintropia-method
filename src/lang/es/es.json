@@ -278,7 +278,7 @@
         "context": "Bioma, relieve y uso del suelo"
       },
       "fetchTitle": "Buscar imágenes satelitales",
-      "fetchHint": "La app descarga la imagen de alta resolución, cuenta las copas de los árboles y reúne los datos satelitales gratuitos del área. Tarda de 1 a 3 minutos y necesita internet.",
+      "fetchHint": "La app descarga la imagen de alta resolución, cuenta las copas de los árboles y reúne los datos satelitales gratuitos del área. Puede tardar algunos minutos y necesita internet.",
       "fetch": "Buscar imágenes",
       "fetchAgain": "Buscar de nuevo",
       "fetching": "Buscando imágenes...",

@@ -1,4 +1,5 @@
 import * as turf from '@turf/turf';
+import { canopyImageDate } from './canopyDate';
 import { readWindow } from './canopyTiff';
 import { INDICATORS } from './era';
 import {
@@ -252,13 +253,7 @@ export async function canopyHeight(ring: Ring): Promise<CanopyResult> {
   const share = (f: (v: number) => boolean) => (values.length ? values.filter(f).length / values.length : 0);
   let imageDate: string | null = null;
   try {
-    const meta = await (await fetch(`${CHM_BASE}/metadata/${key}.geojson`)).json();
-    const poly = polygonFeature(ring);
-    const dates = (meta.features ?? [])
-      .filter((f: any) => turf.booleanIntersects(f, poly))
-      .map((f: any) => f.properties.acq_date as string)
-      .sort();
-    imageDate = dates.length ? dates[dates.length - 1] : null;
+    imageDate = await canopyImageDate(`${CHM_BASE}/metadata/${key}.geojson`, [clon, clat]);
   } catch {
     imageDate = null;
   }

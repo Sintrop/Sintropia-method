@@ -81,4 +81,3 @@ target 'Sintropia' do
 end
 
 
-pod 'react-native-config', :path => '../node_modules/react-native-config'

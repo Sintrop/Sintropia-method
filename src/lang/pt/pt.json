@@ -278,7 +278,7 @@
         "context": "Bioma, relevo e uso do solo"
       },
       "fetchTitle": "Buscar imagens de satélite",
-      "fetchHint": "O app baixa a imagem de alta resolução, conta as copas de árvore e reúne os dados gratuitos de satélite da área. Leva de 1 a 3 minutos e precisa de internet.",
+      "fetchHint": "O app baixa a imagem de alta resolução, conta as copas de árvore e reúne os dados gratuitos de satélite da área. Pode levar alguns minutos e precisa de internet.",
       "fetch": "Buscar imagens",
       "fetchAgain": "Buscar de novo",
       "fetching": "Buscando imagens...",

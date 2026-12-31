@@ -3,10 +3,15 @@
  * property on the global object, whatever `this` the write came from. web3
  * bundles cross-fetch, which writes `this.fetch = false` on an object that
  * inherits from the global; while the accessor is still lazy, that write lands
- * on the global itself and every later fetch call fails. Reading it once turns
- * it into a plain value, so the write stays on cross-fetch's own object.
+ * on the global itself and every later fetch call fails. As a plain value, the
+ * write stays on cross-fetch's own object. It is defined explicitly because
+ * the release bundle drops a statement that only reads the property.
  */
-// eslint-disable-next-line no-void
-void global.fetch;
+Object.defineProperty(global, 'fetch', {
+  value: global.fetch,
+  configurable: true,
+  enumerable: true,
+  writable: true,
+});
 
 export {};

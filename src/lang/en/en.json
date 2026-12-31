@@ -278,7 +278,7 @@
         "context": "Biome, relief and land cover"
       },
       "fetchTitle": "Fetch satellite images",
-      "fetchHint": "The app downloads the high resolution image, counts the tree crowns and gathers the free satellite data of the area. It takes 1 to 3 minutes and needs internet.",
+      "fetchHint": "The app downloads the high resolution image, counts the tree crowns and gathers the free satellite data of the area. It can take a few minutes and needs internet.",
       "fetch": "Fetch images",
       "fetchAgain": "Fetch again",
       "fetching": "Fetching images...",

@@ -1,4 +1,4 @@
-First Regeneration Credit evaluation method.
+First Regeneration Credit evaluation method. Inspectors can work in two ways: in person, counting trees and species in sample circles, or by satellite, with free public images of the area.
 
 # The project
 
@@ -6,19 +6,21 @@ The goal is to create a project that helps inspectors measure the trees and biod
 
 ## Regeneration Credit
 
-This project was created to be an official evaluation method of the Regeneration Credit. It is important to uderstand the logic behind the token and the Peer-to-Peer certification system to fully understand how Sintropia Method can help the project. 
+This project was created to be an official evaluation method of the Regeneration Credit. It is important to understand the logic behind the token and the Peer-to-Peer certification system to fully understand how Sintropia Method can help the project. 
 
-To further details, read the whitepaper.
+For further details, read the [whitepaper](https://regenerationcredit.org/resources).
+
+The app reads the regenerators and their areas from the Regeneration Credit v2 contracts, on the Sintrop mainnet. The contract address is in `src/services/blockchain/contracts.ts`.
 
 ## The goal
 
-Help inspectors measure the number of trees. This app will create a visual interface so inspectors can use it to count and estimate the number of trees of an area. Only trees with more than 1m and 3cm in diamater must be count. For the biodiversity, only species planted by the regenerator must be counted.
+Help inspectors measure the number of trees. This app will create a visual interface so inspectors can use it to count and estimate the number of trees of an area. Only trees with more than 1m and 3cm in diameter must be counted. For the biodiversity, only species planted by the regenerator must be counted.
 
 The app will deliver the result and a report with the justification of the result found.
 
 ## How to contribute
 
-Developers and very welcome do review, test and optimize the application code. Run the project locally, create issues with bugs and improvements found and open PR with new code suggestions.
+Developers are very welcome to review, test and optimize the application code. Run the project locally, create issues with bugs and improvements found and open PR with new code suggestions.
 
 # Getting Started
 

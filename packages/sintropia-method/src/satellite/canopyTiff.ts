@@ -21,7 +21,7 @@ interface Directory {
   predictor: number;
 }
 
-async function range(url: string, start: number, end: number): Promise<DataView> {
+export async function range(url: string, start: number, end: number): Promise<DataView> {
   const response = await fetch(url, { headers: { Range: `bytes=${start}-${end - 1}` } });
   if (!response.ok && response.status !== 206) throw new Error(`${url}: ${response.status}`);
   return new DataView(await response.arrayBuffer());
