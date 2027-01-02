@@ -17,6 +17,7 @@ import { SectionTitle } from '../../../components/ui/SectionTitle';
 import { Icon } from '../../../components/Icon/Icon';
 import { APP_VERSION } from '../../../constants/app';
 import colors from '../../../theme/colors';
+import { formatNumber } from '../../../utils/formatNumber';
 
 type ScreenProps = NativeStackScreenProps<
   PreInspectionStackParamsList,
@@ -78,7 +79,7 @@ export function HomeScreen({ navigation }: ScreenProps): React.JSX.Element {
             {areaOpened.name}
           </Text>
           <Text className="text-sm text-muted mt-1">
-            {Intl.NumberFormat('pt-BR').format(areaOpened.size)} m² ·{' '}
+            {formatNumber(areaOpened.size)} m² ·{' '}
 {methodLabel(areaOpened.collectionMethod, t)}
           </Text>
           <AppButton
@@ -142,7 +143,7 @@ export function HomeScreen({ navigation }: ScreenProps): React.JSX.Element {
                 {area.name}
               </Text>
               <Text className="text-xs text-muted">
-                {Intl.NumberFormat('pt-BR').format(area.size)} m² ·{' '}
+                {formatNumber(area.size)} m² ·{' '}
 {methodLabel(area.collectionMethod, t)}
               </Text>
             </View>

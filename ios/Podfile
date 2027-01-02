@@ -54,6 +54,14 @@ target 'Sintropia' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
+  # The app and the pod both copy the MapLibre signature, and Xcode refuses to
+  # archive two files with the same name. The app keeps its own copy.
+  script_phase(
+    :name => 'Remove duplicate MapLibre signature',
+    :script => 'rm -rf "${BUILT_PRODUCTS_DIR}/maplibre-react-native/MapLibre.xcframework-ios.signature"',
+    :always_out_of_date => '1'
+  )
+
   target 'SintropiaTests' do
     inherit! :complete
     # Pods for testing

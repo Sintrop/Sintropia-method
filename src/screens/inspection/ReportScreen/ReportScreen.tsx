@@ -19,6 +19,7 @@ import colors from '../../../theme/colors';
 import { Calculation } from './components/Calculation/Calculation';
 import { LoadingGeneratingPdf } from './components/LoadingGeneratingPdf/LoadingGeneratingPdf';
 import { SatelliteReport } from '../SatelliteScreen/SatelliteReport';
+import { formatNumber } from '../../../utils/formatNumber';
 
 type ScreenProps = NativeStackScreenProps<
   InspectionStackParamsList,
@@ -115,14 +116,14 @@ function FieldReportScreen({ route }: ScreenProps) {
         />
       </View>
       <Text className="text-xs text-muted mt-2">
-        {t('areaSize')}: {Intl.NumberFormat('pt-BR').format(area.size)} m²
+        {t('areaSize')}: {formatNumber(area.size)} m²
       </Text>
 
       <View className="flex-row mt-5" style={{ gap: 12 }}>
         <ResultTile
           color={colors.tree}
           icon="tree"
-          value={Intl.NumberFormat('pt-BR').format(totalTrees)}
+          value={formatNumber(totalTrees)}
           label={
             isSampling ? t('collection.summary.estimatedTrees') : t('trees')
           }

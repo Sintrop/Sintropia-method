@@ -21,6 +21,7 @@ import { Badge } from '../../../components/ui/Badge';
 import { SectionTitle } from '../../../components/ui/SectionTitle';
 import { Icon, IconName } from '../../../components/Icon/Icon';
 import colors from '../../../theme/colors';
+import { formatNumber } from '../../../utils/formatNumber';
 
 
 type Method = 'sampling' | 'satellite';
@@ -116,7 +117,7 @@ export function AreaPreviewScreen({ route }: ScreenProps) {
       <View className="flex-row mt-3" style={{ gap: 8 }}>
         <Fact
           label={t('areaSize')}
-          value={`${Intl.NumberFormat('pt-BR').format(
+          value={`${formatNumber(
             regenerator.totalArea,
           )} m²`}
         />

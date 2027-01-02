@@ -5,6 +5,7 @@ import { RegeneratorProps } from '../../../../types/regenerator';
 import { Badge } from '../../../../components/ui/Badge';
 import { Icon } from '../../../../components/Icon/Icon';
 import colors from '../../../../theme/colors';
+import { formatNumber } from '../../../../utils/formatNumber';
 
 interface Props {
   regenerator: RegeneratorProps;
@@ -34,7 +35,7 @@ export function RegeneratorItem({ regenerator, onPress, loading }: Props) {
           {regenerator.name || shortAddress(regenerator.regeneratorWallet)}
         </Text>
         <Text className="text-xs text-muted mt-0.5">
-          {Intl.NumberFormat('pt-BR').format(regenerator.totalArea)} m² ·{' '}
+          {formatNumber(regenerator.totalArea)} m² ·{' '}
           {t('regeneratorsList.inspections', {
             count: regenerator.totalInspections,
           })}
