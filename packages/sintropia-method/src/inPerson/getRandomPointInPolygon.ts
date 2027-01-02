@@ -1,8 +1,4 @@
-//@ts-ignore
-import { point } from '@turf/helpers';
-import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
-import bbox from '@turf/bbox';
-import { AllGeoJSON } from '@turf/turf';
+import { AllGeoJSON, bbox, booleanPointInPolygon, point } from '@turf/turf';
 import type { Polygon } from 'geojson';
 
 export function getRandomPointInPolygon(polygonCoords: [number, number][]): {
@@ -33,6 +29,6 @@ export function getRandomPointInPolygon(polygonCoords: [number, number][]): {
   }
 
   throw new Error(
-    'Não foi possível encontrar um ponto dentro do polígono após várias tentativas.',
+    'No point found inside the polygon after several attempts.',
   );
 }

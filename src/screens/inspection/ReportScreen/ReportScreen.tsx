@@ -2,14 +2,14 @@ import React, { useMemo, useRef } from 'react';
 import { ActivityIndicator, Image, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { MapView } from '@rnmapbox/maps';
+import type { MapViewRef } from '@maplibre/maplibre-react-native';
 import { Screen } from '../../../components/Screen/Screen';
 import { InspectionStackParamsList } from '../../../routes/InspectionRoutes';
 import { CoordinateProps } from '../../../types/regenerator';
 import { useCollectionData } from '../../../hooks/useCollectionData';
 import { useReportExport } from '../../../hooks/useReportExport';
-import { extrapolateTreesToArea } from '../../../services/inspection/extrapolateTreesToArea';
-import { calculateAreaCircle } from '../../../services/inspection/calculateAreaCircle';
+import { extrapolateTreesToArea } from '@sintrop/sintropia-method';
+import { calculateAreaCircle } from '@sintrop/sintropia-method';
 import { countTreesBySampling } from '../../../utils/fieldPosition';
 import { CollectionMap } from '../../../components/Map/CollectionMap';
 import { AppButton } from '../../../components/ui/AppButton';
@@ -18,15 +18,23 @@ import { Icon } from '../../../components/Icon/Icon';
 import colors from '../../../theme/colors';
 import { Calculation } from './components/Calculation/Calculation';
 import { LoadingGeneratingPdf } from './components/LoadingGeneratingPdf/LoadingGeneratingPdf';
+import { SatelliteReport } from '../SatelliteScreen/SatelliteReport';
+import { formatNumber } from '../../../utils/formatNumber';
 
 type ScreenProps = NativeStackScreenProps<
   InspectionStackParamsList,
   'ReportScreen'
 >;
-export function ReportScreen({ route }: ScreenProps) {
+export function ReportScreen(props: ScreenProps) {
+  const { collectionMethod, area } = props.route.params;
+  if (collectionMethod === 'satellite') return <SatelliteReport area={area} />;
+  return <FieldReportScreen {...props} />;
+}
+
+function FieldReportScreen({ route }: ScreenProps) {
   const { collectionMethod, area } = route.params;
   const { t } = useTranslation();
-  const mapRef = useRef<MapView>(null);
+  const mapRef = useRef<MapViewRef>(null);
   const { samplings, trees, biodiversity, loaded } = useCollectionData(area.id);
   const { progress, shareInspectionReport, shareProofPhotos } = useReportExport(
     area,
@@ -108,14 +116,14 @@ export function ReportScreen({ route }: ScreenProps) {
         />
       </View>
       <Text className="text-xs text-muted mt-2">
-        {t('areaSize')}: {Intl.NumberFormat('pt-BR').format(area.size)} m²
+        {t('areaSize')}: {formatNumber(area.size)} m²
       </Text>
 
       <View className="flex-row mt-5" style={{ gap: 12 }}>
         <ResultTile
           color={colors.tree}
           icon="tree"
-          value={Intl.NumberFormat('pt-BR').format(totalTrees)}
+          value={formatNumber(totalTrees)}
           label={
             isSampling ? t('collection.summary.estimatedTrees') : t('trees')
           }

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { CircleLayer, ShapeSource } from '@rnmapbox/maps';
+import { CircleLayer, ShapeSource } from '@maplibre/maplibre-react-native';
 import {
   parseStoredCoordinate,
   pointsCollection,

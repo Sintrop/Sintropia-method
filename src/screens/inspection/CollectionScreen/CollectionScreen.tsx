@@ -22,14 +22,14 @@ import {
   getFieldPosition,
 } from '../../../utils/fieldPosition';
 import { samplingShapes } from '../../../components/Map/SamplingCircles';
-import { extrapolateTreesToArea } from '../../../services/inspection/extrapolateTreesToArea';
+import { extrapolateTreesToArea } from '@sintrop/sintropia-method';
 import { FieldMap } from './components/FieldMap';
 import { PhotosPane, MIN_AREA_PHOTOS } from './components/PhotosPane';
 import { Requirement, SummaryPane } from './components/SummaryPane';
 import { CollectionMap } from '../../../components/Map/CollectionMap';
 import { LoadingGeneratingPdf } from '../ReportScreen/components/LoadingGeneratingPdf/LoadingGeneratingPdf';
 import { useReportExport } from '../../../hooks/useReportExport';
-import { MapView } from '@rnmapbox/maps';
+import type { MapViewRef } from '@maplibre/maplibre-react-native';
 import { CollectionTab, TabBar } from './components/TabBar';
 import {
   RegisterFlow,
@@ -70,7 +70,7 @@ export function CollectionScreen({ navigation }: ScreenProps) {
     useState<RegisterRequest | null>(null);
 
   const method = area?.collectionMethod === 'manual' ? 'manual' : 'sampling';
-  const summaryMapRef = useRef<MapView>(null);
+  const summaryMapRef = useRef<MapViewRef>(null);
   const exporter = useReportExport(area, method, summaryMapRef);
 
   useEffect(() => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShapeSource, LineLayer } from '@rnmapbox/maps';
+import { ShapeSource, LineLayer } from '@maplibre/maplibre-react-native';
 
 interface Props {
   id?: string;

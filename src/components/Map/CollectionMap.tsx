@@ -1,6 +1,8 @@
 import React, { forwardRef, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Camera, MapView, StyleURL } from '@rnmapbox/maps';
+import { Camera, MapView } from '@maplibre/maplibre-react-native';
+import { SATELLITE_STYLE } from '../../services/map/mapStyles';
+import type { MapViewRef } from '@maplibre/maplibre-react-native';
 import { Polyline } from './Polyline';
 import { SamplingCircles } from './SamplingCircles';
 import { TreesAndBiodiversityMarkers } from './RegisterMarkers';
@@ -26,7 +28,7 @@ interface Props {
  * Static overview of a collection, framed on the area. It is also the image
  * captured for the PDF reports, so it has no controls drawn over it.
  */
-export const CollectionMap = forwardRef<MapView, Props>(
+export const CollectionMap = forwardRef<MapViewRef, Props>(
   (
     {
       coordinates,
@@ -50,9 +52,8 @@ export const CollectionMap = forwardRef<MapView, Props>(
         <MapView
           ref={ref}
           style={[styles.map, { height }]}
-          styleURL={StyleURL.SatelliteStreet}
+          mapStyle={SATELLITE_STYLE}
           onDidFinishLoadingMap={onMapLoaded}
-          scaleBarEnabled={false}
         >
           <Camera ref={cameraRef} defaultSettings={defaultSettings} />
           <Polyline

@@ -1,18 +1,22 @@
+import { INSPECTION_REPORT_TEXT } from '@sintrop/sintropia-method';
+import { Lang } from '../report/format';
+
 /**
  * Snapshot of the report map (area outline, samplings, trees and
  * biodiversity) for the PDF reports. Empty when the snapshot failed, so the
  * report is still generated without it.
  */
-export function reportMapSection(mapImage?: string, showLegend = true) {
+export function reportMapSection(mapImage?: string, showLegend = true, lang: Lang = 'pt') {
   if (!mapImage) return '';
+  const T = INSPECTION_REPORT_TEXT[lang].legend;
 
   const legend = showLegend
     ? `
       <div class="map-legend">
-        <span><i class="dot dot-area"></i>Regeneration area</span>
-        <span><i class="dot dot-sampling"></i>Samplings</span>
-        <span><i class="dot dot-tree"></i>Trees</span>
-        <span><i class="dot dot-bio"></i>Biodiversity</span>
+        <span><i class="dot dot-area"></i>${T.area}</span>
+        <span><i class="dot dot-sampling"></i>${T.samplings}</span>
+        <span><i class="dot dot-tree"></i>${T.trees}</span>
+        <span><i class="dot dot-bio"></i>${T.biodiversity}</span>
       </div>`
     : '';
 

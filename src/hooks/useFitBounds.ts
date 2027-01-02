@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Camera, CameraStop } from '@rnmapbox/maps';
+import { Camera, CameraStop } from '@maplibre/maplibre-react-native';
+import type { CameraRef } from '@maplibre/maplibre-react-native';
 import { Bounds } from '../utils/geo';
 
 /**
@@ -10,7 +11,7 @@ import { Bounds } from '../utils/geo';
  * position (Manhattan).
  */
 export function useFitBounds(bounds: Bounds | null, padding = 40) {
-  const cameraRef = useRef<Camera>(null);
+  const cameraRef = useRef<CameraRef>(null);
   const mapLoaded = useRef(false);
 
   const defaultSettings = useMemo<CameraStop | undefined>(

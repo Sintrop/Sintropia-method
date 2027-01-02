@@ -4,6 +4,8 @@ import { CoordinateProps } from '../../types/regenerator';
 import { LogoBase64 } from '../../data/base64/images';
 import { RCLogoBase64 } from '../../data/base64/images';
 import { reportMapSection } from './reportMapSection';
+import { INSPECTION_REPORT_TEXT, InspectionReportText, regenerationIndexSection } from '@sintrop/sintropia-method';
+import { Lang } from '../report/format';
 
 interface GenerateReportPDFProps {
   areaName: string;
@@ -20,6 +22,7 @@ interface GenerateReportPDFProps {
   version: string;
   mapImage?: string;
   fileName: string;
+  lang: Lang;
   inspectorReport: string;
 }
 
@@ -60,7 +63,7 @@ const styleHTML = `
   </style>
 `;
 
-function listBiodiversity(biodiversity: BiodiversityDBProps[]) {
+function listBiodiversity(biodiversity: BiodiversityDBProps[], T: InspectionReportText) {
   const bioHTML = biodiversity
     .map(
       item => `
@@ -71,7 +74,7 @@ function listBiodiversity(biodiversity: BiodiversityDBProps[]) {
       />
           
       <div class="register-item_box">
-        <p class="p-coordinate">coordinate</p>
+        <p class="p-coordinate">${T.coordinate}</p>
         <p class="p-coordinate">
           Lat: ${JSON.parse(item.coordinate)?.latitude}
         </p>
@@ -89,7 +92,7 @@ function listBiodiversity(biodiversity: BiodiversityDBProps[]) {
     `;
 }
 
-function listTrees(trees: TreeDBProps[]) {
+function listTrees(trees: TreeDBProps[], T: InspectionReportText) {
   const bioHTML = trees
     .map(
       item => `
@@ -100,7 +103,7 @@ function listTrees(trees: TreeDBProps[]) {
       />
           
       <div class="register-item_box">
-        <p class="p-coordinate">coordinate</p>
+        <p class="p-coordinate">${T.coordinate}</p>
         <p class="p-coordinate">
           Lat: ${JSON.parse(item.coordinate)?.latitude}
         </p>
@@ -142,11 +145,14 @@ export async function generateReportPDF(
     mapImage,
     fileName,
     inspectorReport,
+    lang,
   } = props;
+  const T = INSPECTION_REPORT_TEXT[lang];
 
   const htmlContent = `
-    <html>
+    <html lang="${T.htmlLang}">
       <head>
+        <meta charset="utf-8" />
         ${styleHTML}
       </head>
       <body>
@@ -167,163 +173,53 @@ export async function generateReportPDF(
               <p class="card_p">
                 ${treesCount}
               </p>
-              <p>Trees</p>
+              <p>${T.trees}</p>
             </div>
             
             <div class="card-count">
               <p class="card_p">
                 ${biodiversityCount}
               </p>
-              <p>Biodiversity</p>
+              <p>${T.species}</p>
             </div>
           </div>
         </div>
 
         <p class="text-center margin-vertical-50">
-          This report was automatically generated using Sintropia Method version ${version}. The goal is to measure how many tress
-          over 1m high and 3cm of diameter there is on the regeneration area, and of how many different species.
+          ${T.intro(version)}
         </p>
         
-        <h4 class"text-center">${areaName}</h4>
-        <p class"text-center">Generated on: ${date}</p>
+        <h4 class="text-center">${areaName}</h4>
+        <p class="text-center">${T.generatedOn(date)}</p>
 
-        <h2 class="text-center">Regenerator Data</h2>
-        <h4>Regenerator Address:</h4>
+        <h2 class="text-center">${T.regeneratorData}</h2>
+        <h4>${T.regeneratorWallet}</h4>
         <p>${regenerator.address}</p>
 
         <div class="div-flex-row">
           <div class="map-coordinates-box">
-            <h4>Area size: ${areaSize}</h4>
+            <h4>${T.areaSize(areaSize)}</h4>
             ${listCoordinates(coordinates)}
           </div>
         </div>
 
-        ${reportMapSection(mapImage, true)}
+        ${reportMapSection(mapImage, true, lang)}
         
-        <h2 class="text-center mt-20">Justification Report</h2>
-        <h4>Inspector report:</h4>
+        <h2 class="text-center mt-20">${T.justification}</h2>
+        <h4>${T.inspectorReport}</h4>
         <p>${inspectorReport || '-'}</p>
 
-        <h3 class="mt-20">Biodiversity</h3>
+        <h3 class="mt-20">${T.biodiversity}</h3>
         <div class="div-flex-wrap">
-          ${listBiodiversity(biodiversity)}
+          ${listBiodiversity(biodiversity, T)}
         </div>
 
-        <h3>Trees</h3>
+        <h3>${T.trees}</h3>
         <div class="div-flex-wrap">
-          ${listTrees(trees)}
+          ${listTrees(trees, T)}
         </div>
 
-        <h3>Regeneration Index</h3>
-        <h4>Trees</h4>
-        <p>Indicator to measure the total amount of trees, palm trees and other plants over 1m high and 3cm in diameter in the regenerating area. How many trees, palm trees and other plants over 1m high and 3cm in diameter there is in the regenerating area? Justify your answer in the report.</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Index</th>
-              <th>Description</th>
-              <th>Result</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>1</th>
-              <th>Trees >= 50000</th>
-              <th>REGENERATIVE 6 = +32 pts</th>
-            </tr>
-
-            <tr>
-              <th>2</th>
-              <th>Trees >= 25000 && Trees < 50000</th>
-              <th>REGENERATIVE 5 = +16 pts</th>
-            </tr>
-
-            <tr>
-              <th>3</th>
-              <th>Trees >= 12500 && Trees < 25000</th>
-              <th>REGENERATIVE 4 = +8 pts</th>
-            </tr>
-
-            <tr>
-              <th>4</th>
-              <th>Trees >= 6250 && Trees < 12500</th>
-              <th>REGENERATIVE 3 = +4 pts</th>
-            </tr>
-
-            <tr>
-              <th>5</th>
-              <th>Trees >= 3125 && Trees < 6250</th>
-              <th>REGENERATIVE 2 = +2 pts</th>
-            </tr>
-
-            <tr>
-              <th>6</th>
-              <th>Trees >= 20 && Trees < 3125</th>
-              <th>REGENERATIVE 1 = +1 pts</th>
-            </tr>
-
-            <tr>
-              <th>7</th>
-              <th>Trees < 20</th>
-              <th>NEUTRO = 0 pts</th>
-            </tr>
-          </tbody>
-        </table>
-
-        <h4>Biodiversity</h4>
-        <p>Indicator to measure the level of biodiversity of trees, palm trees and other plants over 1m high and 3cm in diameter in the regenerating area. How many different species are there in the area? Each different species is equivalent to one point and only trees and plants managed or planted by the regenerator should be counted.</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Index</th>
-              <th>Description</th>
-              <th>Result</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>1</th>
-              <th>Biodiversity >= 160</th>
-              <th>REGENERATIVE 6 = +32 pts</th>
-            </tr>
-
-            <tr>
-              <th>2</th>
-              <th>Biodiversity >= 80 && Biodiversity < 160</th>
-              <th>REGENERATIVE 5 = +16 pts</th>
-            </tr>
-
-            <tr>
-              <th>3</th>
-              <th>Biodiversity >= 40 && Biodiversity < 80</th>
-              <th>REGENERATIVE 4 = +8 pts</th>
-            </tr>
-
-            <tr>
-              <th>4</th>
-              <th>Biodiversity >= 20 && Biodiversity < 40</th>
-              <th>REGENERATIVE 3 = +4 pts</th>
-            </tr>
-
-            <tr>
-              <th>5</th>
-              <th>Biodiversity >= 10 && Biodiversity < 20</th>
-              <th>REGENERATIVE 2 = +2 pts</th>
-            </tr>
-
-            <tr>
-              <th>6</th>
-              <th>Biodiversity >= 5 && Biodiversity < 10</th>
-              <th>REGENERATIVE 1 = +1 pts</th>
-            </tr>
-
-            <tr>
-              <th>7</th>
-              <th>Biodiversity < 5</th>
-              <th>NEUTRO = 0 pts</th>
-            </tr>
-          </tbody>
-        </table>
+        ${regenerationIndexSection(lang)}
       </body>
     </html>
   `;

@@ -15,8 +15,9 @@ import { AppButton } from '../../../../components/ui/AppButton';
 import { Icon } from '../../../../components/Icon/Icon';
 import { SectionTitle } from '../../../../components/ui/SectionTitle';
 import { AreaDBProps } from '../../../../types/database';
-import { calculateAreaCircle } from '../../../../services/inspection/calculateAreaCircle';
+import { calculateAreaCircle } from '@sintrop/sintropia-method';
 import colors from '../../../../theme/colors';
+import { formatNumber } from '../../../../utils/formatNumber';
 
 export interface Requirement {
   label: string;
@@ -117,7 +118,7 @@ export function SummaryPane({
       >
         <Text className="text-2xl font-bold text-ink">{area.name}</Text>
         <Text className="text-sm text-muted mt-1">
-          {Intl.NumberFormat('pt-BR').format(area.size)} m² ·{' '}
+          {formatNumber(area.size)} m² ·{' '}
           {method === 'sampling' ? t('sampling') : t('manual')}
         </Text>
 
@@ -127,7 +128,7 @@ export function SummaryPane({
           <ResultCard
             color={colors.tree}
             icon="tree"
-            value={Intl.NumberFormat('pt-BR').format(treesResult)}
+            value={formatNumber(treesResult)}
             label={
               method === 'sampling'
                 ? t('collection.summary.estimatedTrees')

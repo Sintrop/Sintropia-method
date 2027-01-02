@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -13,7 +13,12 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen } from '../../../components/Screen/Screen';
 import { PreInspectionStackParamsList } from '../../../routes/PreInspectionRoutes';
 import { RegeneratorProps } from '../../../types/regenerator';
-import { getRegenerators } from '../../../services/regenerator/getRegenerators';
+import {
+  REGENERATORS_PAGE_SIZE,
+  getRegeneratorById,
+  getRegeneratorsPage,
+  getRegeneratorsTotal,
+} from '../../../services/regenerator/getRegenerators';
 import { getCoordinates } from '../../../services/regenerator/getCoordinates';
 import { RegeneratorItem } from './components/RegeneratorItem';
 import { Icon } from '../../../components/Icon/Icon';
@@ -31,32 +36,51 @@ type ScreenProps = NativeStackScreenProps<
 export function RegeneratorsListScreen({ navigation }: ScreenProps) {
   const { t } = useTranslation();
   const [regenerators, setRegenerators] = useState<RegeneratorProps[]>([]);
+  const [total, setTotal] = useState(0);
+  const [nextId, setNextId] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(false);
   const [search, setSearch] = useState('');
+  const [searched, setSearched] = useState<RegeneratorProps | null>(null);
   const [openingAddress, setOpeningAddress] = useState<string>();
+  const busy = useRef(false);
+  const hasMore = nextId <= total;
 
   useEffect(() => {
-    loadRegenerators();
+    loadFirstPage();
   }, []);
 
-  async function loadRegenerators() {
+  // pages are read in id order, oldest first, REGENERATORS_PAGE_SIZE at a time
+  async function loadFirstPage() {
     setLoading(true);
     setError(false);
     try {
-      const response = await getRegenerators();
-      response.sort((a, b) => {
-        if (a.pendingInspection !== b.pendingInspection) {
-          return a.pendingInspection ? -1 : 1;
-        }
-        return a.name.localeCompare(b.name);
-      });
-      setRegenerators(response);
+      const count = await getRegeneratorsTotal();
+      const page = await getRegeneratorsPage(1, count);
+      setTotal(count);
+      setRegenerators(page);
+      setNextId(1 + REGENERATORS_PAGE_SIZE);
     } catch (e) {
       console.warn(e);
       setError(true);
     }
     setLoading(false);
+  }
+
+  async function loadMore() {
+    if (busy.current || !hasMore || loading) return;
+    busy.current = true;
+    setLoadingMore(true);
+    try {
+      const page = await getRegeneratorsPage(nextId, total);
+      setRegenerators(current => [...current, ...page]);
+      setNextId(nextId + REGENERATORS_PAGE_SIZE);
+    } catch (e) {
+      console.warn(e);
+    }
+    setLoadingMore(false);
+    busy.current = false;
   }
 
   const filtered = useMemo(() => {
@@ -70,6 +94,28 @@ export function RegeneratorsListScreen({ navigation }: ScreenProps) {
         String(regenerator.id) === query.replace('#', ''),
     );
   }, [regenerators, search]);
+
+  // an id that is not loaded yet is read straight from the contract
+  const searchedId = Number(search.trim().replace('#', ''));
+  const idNotLoaded =
+    Number.isInteger(searchedId) &&
+    searchedId > 0 &&
+    searchedId <= total &&
+    !regenerators.some(r => r.id === searchedId);
+
+  useEffect(() => {
+    setSearched(null);
+    if (!idNotLoaded) return;
+    let alive = true;
+    getRegeneratorById(searchedId)
+      .then(r => alive && setSearched(r))
+      .catch(e => console.warn(e));
+    return () => {
+      alive = false;
+    };
+  }, [searchedId, idNotLoaded]);
+
+  const data = searched && idNotLoaded ? [searched] : filtered;
 
   async function handleSelect(regenerator: RegeneratorProps) {
     if (openingAddress) return;
@@ -124,17 +170,41 @@ export function RegeneratorsListScreen({ navigation }: ScreenProps) {
           <AppButton
             title={t('regeneratorsList.tryAgain')}
             variant="secondary"
-            onPress={loadRegenerators}
+            onPress={loadFirstPage}
             className="mt-5"
           />
         </View>
       ) : (
         <FlatList
-          data={filtered}
+          data={data}
           keyExtractor={item => item.regeneratorWallet}
           renderItem={renderItem}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingTop: 12, paddingBottom: 160 }}
+          onEndReached={search.trim() ? undefined : loadMore}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            regenerators.length > 0 ? (
+              <View className="items-center py-4">
+                {loadingMore ? (
+                  <ActivityIndicator color={colors.brand} />
+                ) : hasMore ? (
+                  <AppButton
+                    title={t('regeneratorsList.loadMore')}
+                    variant="ghost"
+                    compact
+                    onPress={loadMore}
+                  />
+                ) : null}
+                <Text className="text-xs text-muted mt-2">
+                  {t('regeneratorsList.loadedRange', {
+                    last: Math.min(nextId - 1, total),
+                    total,
+                  })}
+                </Text>
+              </View>
+            ) : null
+          }
           ListEmptyComponent={
             <Text className="text-muted text-center mt-10">
               {t('regeneratorsList.empty')}

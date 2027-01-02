@@ -17,6 +17,7 @@ import { SectionTitle } from '../../../components/ui/SectionTitle';
 import { Icon } from '../../../components/Icon/Icon';
 import { APP_VERSION } from '../../../constants/app';
 import colors from '../../../theme/colors';
+import { formatNumber } from '../../../utils/formatNumber';
 
 type ScreenProps = NativeStackScreenProps<
   PreInspectionStackParamsList,
@@ -41,7 +42,7 @@ export function HomeScreen({ navigation }: ScreenProps): React.JSX.Element {
 
   function handleOpenPrivacyPolicy() {
     Linking.openURL(
-      `https://regenerationcredit.org/${language.toLowerCase()}/methods/sintropia/privacy-policy`,
+      `https://regenerationcredit.org/${language === 'pt' ? 'pt' : 'en'}/methods/sintropia/privacy-policy`,
     );
   }
 
@@ -78,10 +79,8 @@ export function HomeScreen({ navigation }: ScreenProps): React.JSX.Element {
             {areaOpened.name}
           </Text>
           <Text className="text-sm text-muted mt-1">
-            {Intl.NumberFormat('pt-BR').format(areaOpened.size)} m² ·{' '}
-            {areaOpened.collectionMethod === 'manual'
-              ? t('manual')
-              : t('sampling')}
+            {formatNumber(areaOpened.size)} m² ·{' '}
+{methodLabel(areaOpened.collectionMethod, t)}
           </Text>
           <AppButton
             title={t('homeScreen.continueCollection')}
@@ -144,10 +143,8 @@ export function HomeScreen({ navigation }: ScreenProps): React.JSX.Element {
                 {area.name}
               </Text>
               <Text className="text-xs text-muted">
-                {Intl.NumberFormat('pt-BR').format(area.size)} m² ·{' '}
-                {area.collectionMethod === 'manual'
-                  ? t('manual')
-                  : t('sampling')}
+                {formatNumber(area.size)} m² ·{' '}
+{methodLabel(area.collectionMethod, t)}
               </Text>
             </View>
             <Icon name="chevronRight" size={20} color={colors.muted} />
@@ -167,4 +164,10 @@ export function HomeScreen({ navigation }: ScreenProps): React.JSX.Element {
       </View>
     </Screen>
   );
+}
+
+function methodLabel(method: string, t: (key: string) => string) {
+  if (method === 'satellite') return t('satelliteMethod.satellite');
+  if (method === 'manual') return t('manual');
+  return t('satelliteMethod.inPerson');
 }

@@ -4,6 +4,8 @@ import { useSQLite } from '../hooks/useSQLite';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AreaDBProps } from '../types/database';
 import { downloadAreaOfflineMap } from '../services/map/downloadAreaOfflineMap';
+import { satelliteStorage } from '../services/satellite/storage';
+import { regeneratorIdKey } from '../hooks/useSatelliteInspection';
 
 export interface InspectionContextProps {
   inspectionMode: boolean;
@@ -75,7 +77,17 @@ export function InspectionContextProvider({
       inspectorReport: '',
     });
 
-    downloadAreaOfflineMap(`area-${regenerator.address}`, coordinates);
+    if (regenerator.id !== undefined) {
+      await AsyncStorage.setItem(
+        regeneratorIdKey(regenerator.address),
+        String(regenerator.id),
+      );
+    }
+
+    // The satellite method works on imagery, so no offline field map is needed.
+    if (collectionMethod !== 'satellite') {
+      downloadAreaOfflineMap(`area-${regenerator.address}`, coordinates);
+    }
 
     fetchOpenedAreas();
     setInspectionMode(true);
@@ -100,6 +112,7 @@ export function InspectionContextProvider({
 
   async function deleteAreaInspection(areaId: number) {
     await deleteArea(areaId);
+    await satelliteStorage.remove(areaId).catch(() => {});
     exitInspectionMode();
     setAreaOpened(undefined);
   }

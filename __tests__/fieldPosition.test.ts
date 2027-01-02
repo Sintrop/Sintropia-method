@@ -9,7 +9,7 @@ import {
   parseStoredCoordinate,
   SamplingShape,
 } from '../src/utils/geo';
-import { extrapolateTreesToArea } from '../src/services/inspection/extrapolateTreesToArea';
+import { extrapolateTreesToArea } from '@sintrop/sintropia-method';
 
 // A ~110 m square area.
 const ring = areaRing([

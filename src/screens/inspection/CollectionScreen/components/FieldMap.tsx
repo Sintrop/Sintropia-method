@@ -15,10 +15,11 @@ import {
   LineLayer,
   MapView,
   ShapeSource,
-  StyleURL,
   UserLocation,
   UserTrackingMode,
-} from '@rnmapbox/maps';
+} from '@maplibre/maplibre-react-native';
+import { SATELLITE_STYLE } from '../../../../services/map/mapStyles';
+import type { MapViewRef, CameraRef } from '@maplibre/maplibre-react-native';
 import { circle, distance, point } from '@turf/turf';
 import { Polyline } from '../../../../components/Map/Polyline';
 import { SamplingCircles } from '../../../../components/Map/SamplingCircles';
@@ -33,7 +34,7 @@ import {
   SamplingShape,
 } from '../../../../utils/geo';
 import { FieldPosition } from '../../../../utils/fieldPosition';
-import { getRandomPointInPolygon } from '../../../../services/inspection/getRandomPointInPolygon';
+import { getRandomPointInPolygon } from '@sintrop/sintropia-method';
 import colors from '../../../../theme/colors';
 import { ItemDetailSheet, SelectedItem } from './ItemDetailSheet';
 import { RegisterRequest } from './RegisterFlow';
@@ -78,8 +79,8 @@ export function FieldMap({
   onDelete,
 }: Props) {
   const { t } = useTranslation();
-  const mapRef = useRef<MapView>(null);
-  const cameraRef = useRef<Camera>(null);
+  const mapRef = useRef<MapViewRef>(null);
+  const cameraRef = useRef<CameraRef>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [followUser, setFollowUser] = useState(true);
   const [selected, setSelected] = useState<SelectedItem | null>(null);
@@ -248,14 +249,15 @@ export function FieldMap({
   );
 
   return (
-    <View style={StyleSheet.absoluteFill}>
+    <View
+      style={StyleSheet.absoluteFill}
+      onTouchStart={() => followUser && setFollowUser(false)}
+    >
       <MapView
         ref={mapRef}
         style={StyleSheet.absoluteFill}
-        styleURL={StyleURL.SatelliteStreet}
-        scaleBarEnabled={false}
+        mapStyle={SATELLITE_STYLE}
         onPress={handleMapPress}
-        onTouchStart={() => followUser && setFollowUser(false)}
         onDidFinishLoadingMap={() => !position && fitArea(0)}
       >
         <Camera

@@ -6,7 +6,7 @@ import { Icon } from '../../../../components/Icon/Icon';
 import { BottomSheet } from '../../../../components/ui/BottomSheet';
 import { BiodiversityDBProps, TreeDBProps } from '../../../../types/database';
 import { parseStoredCoordinate, SamplingShape } from '../../../../utils/geo';
-import { calculateAreaCircle } from '../../../../services/inspection/calculateAreaCircle';
+import { calculateAreaCircle } from '@sintrop/sintropia-method';
 import colors from '../../../../theme/colors';
 
 export type SelectedItem =
